@@ -38,6 +38,10 @@ BASE_FILES = {
     "src/Shared/Models/Space.cs": "// models\n",
     "docs/README.md": "docs\n",
     "frontend/web/package.json": "{}\n",
+    "tests/UnitTests/UnitTests.csproj": csproj(
+        packages=[("Microsoft.NET.Test.Sdk", "17.8.0"), ("xunit", "2.6.6")]
+    ),
+    "tests/UnitTests/ApiResponseTests.cs": "// test\n",
     "ci/detector_cambios.py": "# stub\n",
 }
 
@@ -95,6 +99,18 @@ class DetectChangesTest(unittest.TestCase):
         kinds = {p["name"]: p["kind"] for p in dc.analyse(self._tmp.name, "", "HEAD")["projects"]}
         self.assertEqual(kinds["Booking"], "service")
         self.assertEqual(kinds["Common"], "library")
+
+    def test_proyectos_de_test_fuera_del_grafo_de_builds(self):
+        projects = dc.load_projects(self._tmp.name)
+        self.assertNotIn("tests/UnitTests/UnitTests.csproj", projects)
+        self.assertEqual(len(projects), 5)
+
+    def test_cambios_en_tests_no_disparan_builds_de_la_aplicacion(self):
+        res = self.run_with({"tests/UnitTests/ApiResponseTests.cs": "// v2\n"})
+        self.assertEqual(res["mode"], "incremental")
+        self.assertEqual(res["affected"], [])
+        self.assertEqual(res["build_targets"], [])
+        self.assertEqual(res["ignored_files"], ["tests/UnitTests/ApiResponseTests.cs"])
 
     # --- cambios -------------------------------------------------------
     def test_cambio_en_un_servicio_solo_construye_ese_servicio(self):

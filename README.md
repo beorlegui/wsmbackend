@@ -8,10 +8,15 @@ Backend .NET 8 de WorkSpaceManager con integración continua incremental en GitH
 .
 ├── .github/workflows/
 │   ├── ci.yml                 # pipeline principal (detectar cambios -> build de afectados)
+│   ├── unit-tests.yml         # pruebas unitarias (xUnit)
+│   ├── integration-tests.yml  # pruebas de integración de BookingService
 │   └── runner-smoke.yml       # prueba mínima del runner self-hosted
 ├── ci/
 │   ├── detector_cambios.py    # calcula los proyectos .NET afectados por un diff
 │   └── test_detector_cambios.py
+├── tests/
+│   ├── WorkSpaceManager.UnitTests/         # ApiResponse/PagedResponse y JwtService
+│   └── WorkSpaceManager.IntegrationTests/  # API BookingService (WebApplicationFactory + EF InMemory)
 ├── scripts/
 │   └── check-env.sh           # informe de entorno del runner
 ├── WorkSpaceManager.sln
@@ -19,6 +24,23 @@ Backend .NET 8 de WorkSpaceManager con integración continua incremental en GitH
     ├── Services/              # ApiGateway, Audit, BookingService, Identity, SpaceManagementService
     └── Shared/                # Common, DTOs, Models
 ```
+
+## Tests
+
+- `tests/WorkSpaceManager.UnitTests` (xUnit): `ApiResponse`/`PagedResponse` y `JwtService`
+  (firma y claims del JWT, expiración, refresh token). No usan base de datos ni red.
+- `tests/WorkSpaceManager.IntegrationTests` (xUnit + `WebApplicationFactory` + EF InMemory):
+  arrancan `BookingService` en memoria, sin SQL Server ni Keycloak. El `DbContext` de SQL Server
+  se sustituye por EF InMemory y `JwtBearer` por un esquema de autenticación de prueba que lee
+  las cabeceras `X-Test-User`, `X-Test-Tenant` y `X-Test-Roles`. Cubren `/health`, 401 sin
+  autenticar, crear y listar reservas, conflicto de horario, recurso inexistente y autorización
+  por rol.
+
+Los proyectos que referencian `Microsoft.NET.Test.Sdk` se excluyen del grafo de
+`ci/detector_cambios.py`: sus cambios no disparan el build de la aplicación. Se ejecutan en
+workflows independientes (`unit-tests.yml` e `integration-tests.yml`), que corren en el runner
+self-hosted con la misma configuración de `setup-dotnet` que `ci.yml` y publican el `.trx`
+como artefacto.
 
 ## CI
 
@@ -51,6 +73,10 @@ el usuario del runner; por eso el workflow define
 
 ```bash
 python3 ci/test_detector_cambios.py -v
+
+# pruebas unitarias y de integración
+dotnet test tests/WorkSpaceManager.UnitTests/WorkSpaceManager.UnitTests.csproj
+dotnet test tests/WorkSpaceManager.IntegrationTests/WorkSpaceManager.IntegrationTests.csproj
 
 # analizar un diff concreto (necesita historial git)
 python3 ci/detector_cambios.py --base <sha_base> --head HEAD

@@ -1,0 +1,54 @@
+name: Integration tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: integration-tests-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
+
+jobs:
+  integration-tests:
+    name: Pruebas de integracion
+    runs-on: [self-hosted, linux, gpi-container]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        env:
+          # Por defecto setup-dotnet instala en /usr/share/dotnet (root).
+          # En un runner self-hosted sin permisos, usar la cache del runner.
+          DOTNET_INSTALL_DIR: ${{ runner.tool_cache }}/dotnet
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restore
+        run: dotnet restore tests/WorkSpaceManager.IntegrationTests/WorkSpaceManager.IntegrationTests.csproj
+
+      - name: Tests de integracion
+        run: >
+          dotnet test tests/WorkSpaceManager.IntegrationTests/WorkSpaceManager.IntegrationTests.csproj
+          --no-restore --configuration Release
+          --logger "trx;LogFileName=integration-tests.trx"
+          --results-directory TestResults
+
+      - name: Publicar resultados
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: integration-tests-resultados
+          path: TestResults/*.trx
+          if-no-files-found: ignore

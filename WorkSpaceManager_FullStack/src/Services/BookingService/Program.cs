@@ -155,3 +155,6 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.Run();
+
+// Necesario para que los tests de integracion puedan usar WebApplicationFactory<Program>.
+public partial class Program { }

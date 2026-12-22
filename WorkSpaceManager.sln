@@ -1,4 +1,4 @@
-Microsoft Visual Studio Solution File, Format Version 12.00
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.5.2.0
 MinimumVisualStudioVersion = 10.0.40219.1
@@ -25,6 +25,12 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DTOs", "WorkSpaceManager_FullStack\src\Shared\DTOs\DTOs.csproj", "{22222222-3333-4444-5555-666666666666}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Common", "WorkSpaceManager_FullStack\src\Shared\Common\Common.csproj", "{33333333-4444-5555-6666-777777777777}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{ADE78C67-1B63-4596-A5ED-272F5C4A0FE9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WorkSpaceManager.UnitTests", "tests\WorkSpaceManager.UnitTests\WorkSpaceManager.UnitTests.csproj", "{3176FB81-EC3A-4EEB-A419-4F7921D63F67}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WorkSpaceManager.IntegrationTests", "tests\WorkSpaceManager.IntegrationTests\WorkSpaceManager.IntegrationTests.csproj", "{38C9C7C4-033D-4DEB-B694-B9E4E9F5BDA1}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -64,6 +70,14 @@ Global
 		{55555555-6666-7777-8888-999999999999}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{55555555-6666-7777-8888-999999999999}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{55555555-6666-7777-8888-999999999999}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3176FB81-EC3A-4EEB-A419-4F7921D63F67}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3176FB81-EC3A-4EEB-A419-4F7921D63F67}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3176FB81-EC3A-4EEB-A419-4F7921D63F67}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3176FB81-EC3A-4EEB-A419-4F7921D63F67}.Release|Any CPU.Build.0 = Release|Any CPU
+		{38C9C7C4-033D-4DEB-B694-B9E4E9F5BDA1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{38C9C7C4-033D-4DEB-B694-B9E4E9F5BDA1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{38C9C7C4-033D-4DEB-B694-B9E4E9F5BDA1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{38C9C7C4-033D-4DEB-B694-B9E4E9F5BDA1}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -80,6 +94,8 @@ Global
 		{11111111-2222-3333-4444-555555555555} = {A1B2C3D4-E5F6-7890-ABCD-EF1234567890}
 		{22222222-3333-4444-5555-666666666666} = {A1B2C3D4-E5F6-7890-ABCD-EF1234567890}
 		{33333333-4444-5555-6666-777777777777} = {A1B2C3D4-E5F6-7890-ABCD-EF1234567890}
+		{3176FB81-EC3A-4EEB-A419-4F7921D63F67} = {ADE78C67-1B63-4596-A5ED-272F5C4A0FE9}
+		{38C9C7C4-033D-4DEB-B694-B9E4E9F5BDA1} = {ADE78C67-1B63-4596-A5ED-272F5C4A0FE9}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {720B0938-E056-497C-969F-88143BCA8128}
