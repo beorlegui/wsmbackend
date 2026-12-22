@@ -1,0 +1,48 @@
+name: SBOM
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: sbom-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
+
+jobs:
+  sbom:
+    name: Generar SBOM
+    runs-on: [self-hosted, linux, gpi-container]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.tool_cache }}/dotnet
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Instalar CycloneDX
+        run: dotnet tool install CycloneDX --version 6.3.2 --tool-path "$RUNNER_TEMP/herramientas"
+
+      - name: Generar SBOM
+        run: >
+          "$RUNNER_TEMP/herramientas/dotnet-CycloneDX" WorkSpaceManager.sln
+          --exclude-test-projects --output sbom --filename sbom.json --output-format json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: sbom/sbom.json
+          if-no-files-found: error

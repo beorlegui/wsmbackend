@@ -1,0 +1,87 @@
+name: Calidad
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: calidad-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
+
+jobs:
+  clean-code:
+    name: Clean code
+    runs-on: [self-hosted, linux, gpi-container]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.tool_cache }}/dotnet
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restaurar dependencias
+        run: dotnet restore WorkSpaceManager.sln
+
+      - name: Comprobar formato y reglas de estilo
+        run: |
+          if dotnet format WorkSpaceManager.sln --verify-no-changes --no-restore --report informe-formato; then
+            echo "### Clean code: sin incidencias" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### Clean code: hay incidencias, revisar el artefacto informe-formato" >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::dotnet format ha encontrado incidencias"
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: informe-formato
+          path: informe-formato
+          if-no-files-found: ignore
+
+  sonar:
+    name: SonarCloud
+    if: vars.SONAR_ORGANIZATION != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: [self-hosted, linux, gpi-container]
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v4
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.tool_cache }}/dotnet
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Instalar SonarScanner
+        run: dotnet tool install dotnet-sonarscanner --tool-path "$RUNNER_TEMP/herramientas"
+
+      - name: Analizar con cobertura y control de calidad
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          ORGANIZACION: ${{ vars.SONAR_ORGANIZATION }}
+          PROYECTO: ${{ vars.SONAR_PROJECT_KEY }}
+        run: |
+          ESCANER="$RUNNER_TEMP/herramientas/dotnet-sonarscanner"
+          "$ESCANER" begin /k:"$PROYECTO" /o:"$ORGANIZACION" /d:sonar.token="$SONAR_TOKEN" \
+            /d:sonar.cs.opencover.reportsPaths="**/coverage.opencover.xml" \
+            /d:sonar.qualitygate.wait=true
+          dotnet build WorkSpaceManager.sln --configuration Release
+          dotnet test WorkSpaceManager.sln --no-build --configuration Release \
+            --collect "XPlat Code Coverage;Format=opencover"
+          "$ESCANER" end /d:sonar.token="$SONAR_TOKEN"
