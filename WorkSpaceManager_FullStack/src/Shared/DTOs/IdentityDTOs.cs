@@ -12,7 +12,7 @@ public class LoginRequest
     [EmailAddress]
     [MaxLength(255)]
     public string Email { get; set; } = string.Empty;
-    
+
     [Required]
     [MinLength(6)]
     public string Password { get; set; } = string.Empty;
@@ -37,30 +37,30 @@ public class RegisterRequest
     [Required]
     [MaxLength(100)]
     public string FirstName { get; set; } = string.Empty;
-    
+
     [Required]
     [MaxLength(100)]
     public string LastName { get; set; } = string.Empty;
-    
+
     [Required]
     [EmailAddress]
     [MaxLength(255)]
     public string Email { get; set; } = string.Empty;
-    
+
     [Required]
     [MinLength(8)]
     public string Password { get; set; } = string.Empty;
-    
+
     [Required]
     [Compare("Password")]
     public string ConfirmPassword { get; set; } = string.Empty;
-    
+
     [MaxLength(100)]
     public string? Department { get; set; }
-    
+
     [MaxLength(100)]
     public string? JobTitle { get; set; }
-    
+
     [MaxLength(50)]
     public string? PhoneNumber { get; set; }
 }
@@ -69,11 +69,11 @@ public class ChangePasswordRequest
 {
     [Required]
     public string CurrentPassword { get; set; } = string.Empty;
-    
+
     [Required]
     [MinLength(8)]
     public string NewPassword { get; set; } = string.Empty;
-    
+
     [Required]
     [Compare("NewPassword")]
     public string ConfirmNewPassword { get; set; } = string.Empty;
@@ -90,11 +90,11 @@ public class ResetPasswordConfirmRequest
 {
     [Required]
     public string Token { get; set; } = string.Empty;
-    
+
     [Required]
     [MinLength(8)]
     public string NewPassword { get; set; } = string.Empty;
-    
+
     [Required]
     [Compare("NewPassword")]
     public string ConfirmNewPassword { get; set; } = string.Empty;
@@ -148,36 +148,36 @@ public class CreateUserRequest
     [Required]
     [MaxLength(100)]
     public string EmployeeId { get; set; } = string.Empty;
-    
+
     [Required]
     [MaxLength(100)]
     public string FirstName { get; set; } = string.Empty;
-    
+
     [Required]
     [MaxLength(100)]
     public string LastName { get; set; } = string.Empty;
-    
+
     [Required]
     [EmailAddress]
     [MaxLength(255)]
     public string Email { get; set; } = string.Empty;
-    
+
     [MinLength(8)]
     public string? Password { get; set; }
-    
+
     [MaxLength(100)]
     public string? Department { get; set; }
-    
+
     [MaxLength(100)]
     public string? JobTitle { get; set; }
-    
+
     [MaxLength(50)]
     public string? PhoneNumber { get; set; }
-    
+
     public Guid? ManagerId { get; set; }
-    
+
     public List<Guid>? RoleIds { get; set; }
-    
+
     public List<Guid>? GroupIds { get; set; }
 }
 
@@ -185,28 +185,28 @@ public class UpdateUserRequest
 {
     [MaxLength(100)]
     public string? FirstName { get; set; }
-    
+
     [MaxLength(100)]
     public string? LastName { get; set; }
-    
+
     [EmailAddress]
     [MaxLength(255)]
     public string? Email { get; set; }
-    
+
     [MaxLength(100)]
     public string? Department { get; set; }
-    
+
     [MaxLength(100)]
     public string? JobTitle { get; set; }
-    
+
     [MaxLength(50)]
     public string? PhoneNumber { get; set; }
-    
+
     public Guid? ManagerId { get; set; }
-    
+
     [MaxLength(10)]
     public string? PreferredLanguage { get; set; }
-    
+
     public bool? IsActive { get; set; }
 }
 
@@ -242,10 +242,10 @@ public class CreateRoleRequest
     [Required]
     [MaxLength(100)]
     public string Name { get; set; } = string.Empty;
-    
+
     [MaxLength(500)]
     public string? Description { get; set; }
-    
+
     public List<Guid>? PermissionIds { get; set; }
 }
 
@@ -253,10 +253,10 @@ public class UpdateRoleRequest
 {
     [MaxLength(100)]
     public string? Name { get; set; }
-    
+
     [MaxLength(500)]
     public string? Description { get; set; }
-    
+
     public bool? IsActive { get; set; }
 }
 
@@ -264,10 +264,10 @@ public class AssignRoleRequest
 {
     [Required]
     public Guid UserId { get; set; }
-    
+
     [Required]
     public Guid RoleId { get; set; }
-    
+
     public DateTime? ExpiresAt { get; set; }
 }
 
@@ -275,7 +275,7 @@ public class RevokeRoleRequest
 {
     [Required]
     public Guid UserId { get; set; }
-    
+
     [Required]
     public Guid RoleId { get; set; }
 }
@@ -298,14 +298,14 @@ public class CreatePermissionRequest
     [Required]
     [MaxLength(100)]
     public string Name { get; set; } = string.Empty;
-    
+
     [MaxLength(500)]
     public string? Description { get; set; }
-    
+
     [Required]
     [MaxLength(100)]
     public string Resource { get; set; } = string.Empty;
-    
+
     [Required]
     [MaxLength(50)]
     public string Action { get; set; } = string.Empty;
@@ -332,10 +332,10 @@ public class CreateGroupRequest
     [Required]
     [MaxLength(200)]
     public string Name { get; set; } = string.Empty;
-    
+
     [MaxLength(500)]
     public string? Description { get; set; }
-    
+
     public Guid? ParentGroupId { get; set; }
 }
 
@@ -343,12 +343,12 @@ public class UpdateGroupRequest
 {
     [MaxLength(200)]
     public string? Name { get; set; }
-    
+
     [MaxLength(500)]
     public string? Description { get; set; }
-    
+
     public Guid? ParentGroupId { get; set; }
-    
+
     public bool? IsActive { get; set; }
 }
 
@@ -356,10 +356,10 @@ public class AddGroupMemberRequest
 {
     [Required]
     public Guid GroupId { get; set; }
-    
+
     [Required]
     public Guid UserId { get; set; }
-    
+
     public DateTime? ExpiresAt { get; set; }
 }
 
@@ -367,7 +367,7 @@ public class RemoveGroupMemberRequest
 {
     [Required]
     public Guid GroupId { get; set; }
-    
+
     [Required]
     public Guid UserId { get; set; }
 }

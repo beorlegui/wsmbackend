@@ -33,8 +33,8 @@ public class MeetingRoomService : IMeetingRoomService
 
             // Check for duplicate room number on the same floor
             var existingRoom = await _context.MeetingRooms
-                .FirstOrDefaultAsync(m => m.FloorId == request.FloorId && 
-                                         m.RoomNumber == request.RoomNumber && 
+                .FirstOrDefaultAsync(m => m.FloorId == request.FloorId &&
+                                         m.RoomNumber == request.RoomNumber &&
                                          m.TenantId == tenantId);
 
             if (existingRoom != null)
@@ -60,10 +60,10 @@ public class MeetingRoomService : IMeetingRoomService
             };
 
             _context.MeetingRooms.Add(meetingRoom);
-            
+
             // Update floor meeting room count
             floor.TotalMeetingRooms++;
-            
+
             await _context.SaveChangesAsync();
 
             _logger.LogInformation("Meeting room created: {MeetingRoomId} on floor {FloorId}", meetingRoom.Id, request.FloorId);
@@ -199,8 +199,8 @@ public class MeetingRoomService : IMeetingRoomService
             if (request.RoomNumber != null && request.RoomNumber != meetingRoom.RoomNumber)
             {
                 var existingRoom = await _context.MeetingRooms
-                    .FirstOrDefaultAsync(m => m.FloorId == meetingRoom.FloorId && 
-                                             m.RoomNumber == request.RoomNumber && 
+                    .FirstOrDefaultAsync(m => m.FloorId == meetingRoom.FloorId &&
+                                             m.RoomNumber == request.RoomNumber &&
                                              m.TenantId == tenantId);
 
                 if (existingRoom != null)
@@ -252,13 +252,13 @@ public class MeetingRoomService : IMeetingRoomService
             }
 
             meetingRoom.IsDeleted = true;
-            
+
             // Update floor meeting room count
             if (meetingRoom.Floor != null)
             {
                 meetingRoom.Floor.TotalMeetingRooms = Math.Max(0, meetingRoom.Floor.TotalMeetingRooms - 1);
             }
-            
+
             await _context.SaveChangesAsync();
 
             _logger.LogInformation("Meeting room deleted: {MeetingRoomId}", id);

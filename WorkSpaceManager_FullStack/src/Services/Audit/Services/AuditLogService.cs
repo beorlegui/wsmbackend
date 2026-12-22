@@ -42,7 +42,7 @@ public class AuditLogService : IAuditLogService
             _context.AuditLogs.Add(auditLog);
             await _context.SaveChangesAsync(cancellationToken);
 
-            _logger.LogInformation("Audit log created: {Action} on {Resource} by user {UserId}", 
+            _logger.LogInformation("Audit log created: {Action} on {Resource} by user {UserId}",
                 request.Action, request.Resource, request.UserId);
 
             return ApiResponse<AuditLogResponse>.SuccessResponse(MapToResponse(auditLog), "Audit log created successfully");
@@ -184,7 +184,7 @@ public class AuditLogService : IAuditLogService
                 .ToListAsync(cancellationToken);
 
             var count = logsToDelete.Count;
-            
+
             foreach (var log in logsToDelete)
             {
                 log.IsDeleted = true;
@@ -219,8 +219,8 @@ public class AuditLogService : IAuditLogService
             IpAddress = auditLog.IpAddress,
             UserAgent = auditLog.UserAgent,
             DurationMs = auditLog.DurationMs,
-            Metadata = !string.IsNullOrEmpty(auditLog.Metadata) 
-                ? JsonSerializer.Deserialize<Dictionary<string, object>>(auditLog.Metadata) 
+            Metadata = !string.IsNullOrEmpty(auditLog.Metadata)
+                ? JsonSerializer.Deserialize<Dictionary<string, object>>(auditLog.Metadata)
                 : null,
             CreatedAt = auditLog.CreatedAt
         };

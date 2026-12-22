@@ -29,14 +29,14 @@ public class AuditController : ControllerBase
 
     private Guid? GetUserId()
     {
-        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value 
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value
                        ?? User.FindFirst("sub")?.Value;
         return Guid.TryParse(userIdClaim, out var userId) ? userId : null;
     }
 
     private string? GetUserName()
     {
-        return User.FindFirst(ClaimTypes.Name)?.Value 
+        return User.FindFirst(ClaimTypes.Name)?.Value
             ?? User.FindFirst("name")?.Value
             ?? User.FindFirst(ClaimTypes.Email)?.Value;
     }
@@ -55,7 +55,7 @@ public class AuditController : ControllerBase
         }
 
         var tenantId = GetTenantId();
-        
+
         // Auto-fill user info if not provided
         request.UserId ??= GetUserId();
         request.UserName ??= GetUserName();
@@ -184,7 +184,7 @@ public class AuditController : ControllerBase
     public async Task<IActionResult> CleanupAuditLogs([FromQuery] DateTime beforeDate, CancellationToken cancellationToken)
     {
         var tenantId = GetTenantId();
-        
+
         // Prevent deleting recent logs (minimum 30 days retention)
         var minDate = DateTime.UtcNow.AddDays(-30);
         if (beforeDate > minDate)

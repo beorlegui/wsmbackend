@@ -27,37 +27,37 @@ public class AuditLogResponse
 public class CreateAuditLogRequest
 {
     public Guid? UserId { get; set; }
-    
+
     [MaxLength(255)]
     public string? UserName { get; set; }
-    
+
     [Required]
     [MaxLength(100)]
     public string Action { get; set; } = string.Empty;
-    
+
     [Required]
     [MaxLength(200)]
     public string Resource { get; set; } = string.Empty;
-    
+
     [MaxLength(100)]
     public string? ResourceId { get; set; }
-    
+
     public bool Success { get; set; } = true;
-    
+
     [MaxLength(500)]
     public string? Details { get; set; }
-    
+
     [MaxLength(500)]
     public string? ErrorMessage { get; set; }
-    
+
     [MaxLength(50)]
     public string? IpAddress { get; set; }
-    
+
     [MaxLength(500)]
     public string? UserAgent { get; set; }
-    
+
     public long? DurationMs { get; set; }
-    
+
     public Dictionary<string, object>? Metadata { get; set; }
 }
 
@@ -108,7 +108,7 @@ public class AuditExportRequest
     public string? Action { get; set; }
     public string? Resource { get; set; }
     public bool? Success { get; set; }
-    
+
     [Required]
     public string Format { get; set; } = "csv"; // csv, json, xlsx
 }

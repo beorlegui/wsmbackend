@@ -9,18 +9,18 @@ public class CreateBookingRequest
 {
     [Required]
     public Guid? DeskId { get; set; }
-    
+
     public Guid? MeetingRoomId { get; set; }
-    
+
     [Required]
     public DateTime BookingDate { get; set; }
-    
+
     [Required]
     public TimeSpan StartTime { get; set; }
-    
+
     [Required]
     public TimeSpan EndTime { get; set; }
-    
+
     [MaxLength(500)]
     public string? Purpose { get; set; }
 }
@@ -28,11 +28,11 @@ public class CreateBookingRequest
 public class UpdateBookingRequest
 {
     public DateTime? BookingDate { get; set; }
-    
+
     public TimeSpan? StartTime { get; set; }
-    
+
     public TimeSpan? EndTime { get; set; }
-    
+
     [MaxLength(500)]
     public string? Purpose { get; set; }
 }
@@ -53,7 +53,7 @@ public class BookingResponse
     public bool IsNoShow { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
-    
+
     // Related data
     public string? DeskNumber { get; set; }
     public string? MeetingRoomName { get; set; }
@@ -79,7 +79,7 @@ public class CancelBookingRequest
 {
     [Required]
     public Guid BookingId { get; set; }
-    
+
     [MaxLength(500)]
     public string? Reason { get; set; }
 }
@@ -100,13 +100,13 @@ public class BookingAvailabilityRequest
 {
     [Required]
     public DateTime Date { get; set; }
-    
+
     [Required]
     public TimeSpan StartTime { get; set; }
-    
+
     [Required]
     public TimeSpan EndTime { get; set; }
-    
+
     public Guid? DeskId { get; set; }
     public Guid? MeetingRoomId { get; set; }
     public Guid? FloorId { get; set; }

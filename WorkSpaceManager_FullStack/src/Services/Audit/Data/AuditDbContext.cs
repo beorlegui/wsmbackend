@@ -26,7 +26,7 @@ public class AuditDbContext : DbContext
             entity.HasIndex(e => e.Resource);
             entity.HasIndex(e => e.CreatedAt);
             entity.HasIndex(e => new { e.TenantId, e.CreatedAt });
-            
+
             entity.HasQueryFilter(e => !e.IsDeleted);
         });
 

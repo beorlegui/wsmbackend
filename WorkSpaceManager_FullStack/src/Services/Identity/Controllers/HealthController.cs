@@ -23,7 +23,7 @@ public class HealthController : ControllerBase
         try
         {
             var canConnect = await _context.Database.CanConnectAsync();
-            
+
             var health = new
             {
                 Status = canConnect ? "Healthy" : "Unhealthy",

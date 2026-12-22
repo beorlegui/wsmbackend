@@ -22,7 +22,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         options.Authority = $"{keycloakAuthority}/realms/{keycloakRealm}";
         options.Audience = builder.Configuration["Keycloak:Audience"];
         options.RequireHttpsMetadata = false; // Set to true in production
-        
+
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
@@ -93,9 +93,9 @@ app.Use(async (context, next) =>
     var path = context.Request.Path;
     var method = context.Request.Method;
     Console.WriteLine($"[API Gateway] {method} {path}");
-    
+
     await next();
-    
+
     Console.WriteLine($"[API Gateway] {method} {path} - Status: {context.Response.StatusCode}");
 });
 

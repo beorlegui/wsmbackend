@@ -10,10 +10,10 @@ public class CreateBuildingRequest
     [Required]
     [MaxLength(200)]
     public string Name { get; set; } = string.Empty;
-    
+
     [MaxLength(500)]
     public string? Address { get; set; }
-    
+
     public int TotalFloors { get; set; }
 }
 
@@ -21,12 +21,12 @@ public class UpdateBuildingRequest
 {
     [MaxLength(200)]
     public string? Name { get; set; }
-    
+
     [MaxLength(500)]
     public string? Address { get; set; }
-    
+
     public int? TotalFloors { get; set; }
-    
+
     public bool? IsActive { get; set; }
 }
 
@@ -49,13 +49,13 @@ public class CreateFloorRequest
 {
     [Required]
     public Guid BuildingId { get; set; }
-    
+
     [Required]
     [MaxLength(100)]
     public string Name { get; set; } = string.Empty;
-    
+
     public int FloorNumber { get; set; }
-    
+
     [MaxLength(1000)]
     public string? FloorPlanUrl { get; set; }
 }
@@ -64,12 +64,12 @@ public class UpdateFloorRequest
 {
     [MaxLength(100)]
     public string? Name { get; set; }
-    
+
     public int? FloorNumber { get; set; }
-    
+
     [MaxLength(1000)]
     public string? FloorPlanUrl { get; set; }
-    
+
     public bool? IsActive { get; set; }
 }
 
@@ -93,19 +93,19 @@ public class CreateDeskRequest
 {
     [Required]
     public Guid FloorId { get; set; }
-    
+
     [Required]
     [MaxLength(50)]
     public string DeskNumber { get; set; } = string.Empty;
-    
+
     [MaxLength(100)]
     public string? Location { get; set; }
-    
+
     public bool HasMonitor { get; set; }
     public bool HasDockingStation { get; set; }
     public bool IsNearWindow { get; set; }
     public bool IsAccessible { get; set; }
-    
+
     [MaxLength(500)]
     public string? Notes { get; set; }
 }
@@ -114,16 +114,16 @@ public class UpdateDeskRequest
 {
     [MaxLength(50)]
     public string? DeskNumber { get; set; }
-    
+
     [MaxLength(100)]
     public string? Location { get; set; }
-    
+
     public bool? HasMonitor { get; set; }
     public bool? HasDockingStation { get; set; }
     public bool? IsNearWindow { get; set; }
     public bool? IsAccessible { get; set; }
     public bool? IsAvailable { get; set; }
-    
+
     [MaxLength(500)]
     public string? Notes { get; set; }
 }
@@ -151,26 +151,26 @@ public class CreateMeetingRoomRequest
 {
     [Required]
     public Guid FloorId { get; set; }
-    
+
     [Required]
     [MaxLength(100)]
     public string Name { get; set; } = string.Empty;
-    
+
     [Required]
     [MaxLength(50)]
     public string RoomNumber { get; set; } = string.Empty;
-    
+
     public int Capacity { get; set; }
-    
+
     public bool HasProjector { get; set; }
     public bool HasWhiteboard { get; set; }
     public bool HasVideoConference { get; set; }
     public bool HasTelephone { get; set; }
     public bool IsAccessible { get; set; }
-    
+
     [MaxLength(500)]
     public string? Equipment { get; set; }
-    
+
     [MaxLength(500)]
     public string? Notes { get; set; }
 }
@@ -179,22 +179,22 @@ public class UpdateMeetingRoomRequest
 {
     [MaxLength(100)]
     public string? Name { get; set; }
-    
+
     [MaxLength(50)]
     public string? RoomNumber { get; set; }
-    
+
     public int? Capacity { get; set; }
-    
+
     public bool? HasProjector { get; set; }
     public bool? HasWhiteboard { get; set; }
     public bool? HasVideoConference { get; set; }
     public bool? HasTelephone { get; set; }
     public bool? IsAccessible { get; set; }
     public bool? IsAvailable { get; set; }
-    
+
     [MaxLength(500)]
     public string? Equipment { get; set; }
-    
+
     [MaxLength(500)]
     public string? Notes { get; set; }
 }

@@ -46,7 +46,7 @@ public class IdentityDbContext : DbContext
             entity.HasKey(e => e.Id);
             entity.HasIndex(e => new { e.UserId, e.RoleId }).IsUnique();
             entity.HasQueryFilter(e => !e.IsDeleted);
-            
+
             entity.HasOne(e => e.User)
                 .WithMany(u => u.UserRoles)
                 .HasForeignKey(e => e.UserId)

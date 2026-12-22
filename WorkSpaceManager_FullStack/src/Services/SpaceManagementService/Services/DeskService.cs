@@ -33,8 +33,8 @@ public class DeskService : IDeskService
 
             // Check for duplicate desk number on the same floor
             var existingDesk = await _context.Desks
-                .FirstOrDefaultAsync(d => d.FloorId == request.FloorId && 
-                                         d.DeskNumber == request.DeskNumber && 
+                .FirstOrDefaultAsync(d => d.FloorId == request.FloorId &&
+                                         d.DeskNumber == request.DeskNumber &&
                                          d.TenantId == tenantId);
 
             if (existingDesk != null)
@@ -57,10 +57,10 @@ public class DeskService : IDeskService
             };
 
             _context.Desks.Add(desk);
-            
+
             // Update floor desk count
             floor.TotalDesks++;
-            
+
             await _context.SaveChangesAsync();
 
             _logger.LogInformation("Desk created: {DeskId} on floor {FloorId}", desk.Id, request.FloorId);
@@ -191,8 +191,8 @@ public class DeskService : IDeskService
             if (request.DeskNumber != null && request.DeskNumber != desk.DeskNumber)
             {
                 var existingDesk = await _context.Desks
-                    .FirstOrDefaultAsync(d => d.FloorId == desk.FloorId && 
-                                             d.DeskNumber == request.DeskNumber && 
+                    .FirstOrDefaultAsync(d => d.FloorId == desk.FloorId &&
+                                             d.DeskNumber == request.DeskNumber &&
                                              d.TenantId == tenantId);
 
                 if (existingDesk != null)
@@ -241,13 +241,13 @@ public class DeskService : IDeskService
             }
 
             desk.IsDeleted = true;
-            
+
             // Update floor desk count
             if (desk.Floor != null)
             {
                 desk.Floor.TotalDesks = Math.Max(0, desk.Floor.TotalDesks - 1);
             }
-            
+
             await _context.SaveChangesAsync();
 
             _logger.LogInformation("Desk deleted: {DeskId}", id);
