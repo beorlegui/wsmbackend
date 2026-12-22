@@ -1,0 +1,141 @@
+name: wsmbackend
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Express
+      MSSQL_SA_PASSWORD: ${SQLSERVER_PASSWORD:?falta SQLSERVER_PASSWORD}
+    volumes:
+      - datos_sqlserver:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/1433'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  identity-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PROYECTO: WorkSpaceManager_FullStack/src/Services/Identity/IdentityService.csproj
+        ENSAMBLADO: WorkSpaceManager.IdentityService.dll
+        VERSION: ${VERSION:-local}
+    image: wsmbackend/identity-service:${VERSION:-local}
+    environment:
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=WorkSpaceManager_Identity;User Id=sa;Password=${SQLSERVER_PASSWORD};TrustServerCertificate=True;Encrypt=False"
+      JWT__Secret: ${JWT_SECRET:?falta JWT_SECRET}
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  audit-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PROYECTO: WorkSpaceManager_FullStack/src/Services/Audit/AuditService.csproj
+        ENSAMBLADO: WorkSpaceManager.AuditService.dll
+        VERSION: ${VERSION:-local}
+    image: wsmbackend/audit-service:${VERSION:-local}
+    environment:
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=WorkSpaceManager_Audit;User Id=sa;Password=${SQLSERVER_PASSWORD};TrustServerCertificate=True;Encrypt=False"
+      JWT__Secret: ${JWT_SECRET:?falta JWT_SECRET}
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  booking-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PROYECTO: WorkSpaceManager_FullStack/src/Services/BookingService/BookingService.csproj
+        ENSAMBLADO: WorkSpaceManager.BookingService.dll
+        VERSION: ${VERSION:-local}
+    image: wsmbackend/booking-service:${VERSION:-local}
+    environment:
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=WorkSpaceManager_Booking;User Id=sa;Password=${SQLSERVER_PASSWORD};TrustServerCertificate=True;Encrypt=False"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  space-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PROYECTO: WorkSpaceManager_FullStack/src/Services/SpaceManagementService/SpaceManagementService.csproj
+        ENSAMBLADO: WorkSpaceManager.SpaceManagementService.dll
+        VERSION: ${VERSION:-local}
+    image: wsmbackend/space-service:${VERSION:-local}
+    environment:
+      ConnectionStrings__DefaultConnection: "Server=sqlserver,1433;Database=WorkSpaceManager_Space;User Id=sa;Password=${SQLSERVER_PASSWORD};TrustServerCertificate=True;Encrypt=False"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PROYECTO: WorkSpaceManager_FullStack/src/Services/ApiGateway/ApiGateway.csproj
+        ENSAMBLADO: WorkSpaceManager.ApiGateway.dll
+        VERSION: ${VERSION:-local}
+    image: wsmbackend/api-gateway:${VERSION:-local}
+    environment:
+      ASPNETCORE_URLS: http://+:80
+    ports:
+      - "${PUERTO_GATEWAY:-5000}:80"
+    depends_on:
+      identity-service:
+        condition: service_healthy
+      audit-service:
+        condition: service_healthy
+      booking-service:
+        condition: service_healthy
+      space-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    restart: unless-stopped
+
+volumes:
+  datos_sqlserver:
