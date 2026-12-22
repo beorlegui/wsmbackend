@@ -145,12 +145,12 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<BookingDbContext>();
     try
     {
-        db.Database.Migrate();
-        Console.WriteLine("Database migration completed successfully");
+        db.Database.EnsureCreated();
+        Console.WriteLine("Database initialization completed successfully");
     }
     catch (Exception ex)
     {
-        Console.WriteLine($"Database migration failed: {ex.Message}");
+        Console.WriteLine($"Database initialization failed: {ex.Message}");
     }
 }
 
