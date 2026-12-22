@@ -26,11 +26,11 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DTOs", "WorkSpaceManager_Fu
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Common", "WorkSpaceManager_FullStack\src\Shared\Common\Common.csproj", "{33333333-4444-5555-6666-777777777777}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{ADE78C67-1B63-4596-A5ED-272F5C4A0FE9}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "pruebas", "pruebas", "{ADE78C67-1B63-4596-A5ED-272F5C4A0FE9}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WorkSpaceManager.UnitTests", "tests\WorkSpaceManager.UnitTests\WorkSpaceManager.UnitTests.csproj", "{3176FB81-EC3A-4EEB-A419-4F7921D63F67}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WorkSpaceManager.PruebasUnitarias", "pruebas\WorkSpaceManager.PruebasUnitarias\WorkSpaceManager.PruebasUnitarias.csproj", "{3176FB81-EC3A-4EEB-A419-4F7921D63F67}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WorkSpaceManager.IntegrationTests", "tests\WorkSpaceManager.IntegrationTests\WorkSpaceManager.IntegrationTests.csproj", "{38C9C7C4-033D-4DEB-B694-B9E4E9F5BDA1}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WorkSpaceManager.PruebasIntegracion", "pruebas\WorkSpaceManager.PruebasIntegracion\WorkSpaceManager.PruebasIntegracion.csproj", "{38C9C7C4-033D-4DEB-B694-B9E4E9F5BDA1}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

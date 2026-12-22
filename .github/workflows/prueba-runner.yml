@@ -1,16 +1,14 @@
-name: Runner smoke test
+name: Prueba del runner
 
-# Pipeline mínimo: comprueba que el runner del contenedor recoge trabajos
-# y deja el informe de entorno como evidencia.
 on:
   workflow_dispatch:
   push:
     paths:
       - 'scripts/check-env.sh'
-      - '.github/workflows/runner-smoke.yml'
+      - '.github/workflows/prueba-runner.yml'
 
 jobs:
-  smoke:
+  entorno:
     name: Entorno del runner
     runs-on: [self-hosted, linux, gpi-container]
     timeout-minutes: 10

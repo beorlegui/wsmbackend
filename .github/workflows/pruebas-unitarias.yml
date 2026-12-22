@@ -1,4 +1,4 @@
-name: Unit tests
+name: Pruebas unitarias
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: unit-tests-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  group: pruebas-unitarias-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -20,7 +20,7 @@ env:
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
 
 jobs:
-  unit-tests:
+  unitarias:
     name: Pruebas unitarias
     runs-on: [self-hosted, linux, gpi-container]
     timeout-minutes: 15
@@ -29,26 +29,24 @@ jobs:
 
       - uses: actions/setup-dotnet@v4
         env:
-          # Por defecto setup-dotnet instala en /usr/share/dotnet (root).
-          # En un runner self-hosted sin permisos, usar la cache del runner.
           DOTNET_INSTALL_DIR: ${{ runner.tool_cache }}/dotnet
         with:
           dotnet-version: "8.0.x"
 
-      - name: Restore
-        run: dotnet restore tests/WorkSpaceManager.UnitTests/WorkSpaceManager.UnitTests.csproj
+      - name: Restaurar dependencias
+        run: dotnet restore pruebas/WorkSpaceManager.PruebasUnitarias/WorkSpaceManager.PruebasUnitarias.csproj
 
-      - name: Tests unitarios
+      - name: Ejecutar pruebas unitarias
         run: >
-          dotnet test tests/WorkSpaceManager.UnitTests/WorkSpaceManager.UnitTests.csproj
+          dotnet test pruebas/WorkSpaceManager.PruebasUnitarias/WorkSpaceManager.PruebasUnitarias.csproj
           --no-restore --configuration Release
-          --logger "trx;LogFileName=unit-tests.trx"
+          --logger "trx;LogFileName=pruebas-unitarias.trx"
           --results-directory TestResults
 
       - name: Publicar resultados
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: unit-tests-resultados
+          name: resultados-pruebas-unitarias
           path: TestResults/*.trx
           if-no-files-found: ignore

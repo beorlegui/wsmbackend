@@ -1,4 +1,4 @@
-name: Integration tests
+name: Pruebas de integración
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: integration-tests-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  group: pruebas-integracion-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -20,8 +20,8 @@ env:
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
 
 jobs:
-  integration-tests:
-    name: Pruebas de integracion
+  integracion:
+    name: Pruebas de integración
     runs-on: [self-hosted, linux, gpi-container]
     timeout-minutes: 20
     steps:
@@ -29,26 +29,24 @@ jobs:
 
       - uses: actions/setup-dotnet@v4
         env:
-          # Por defecto setup-dotnet instala en /usr/share/dotnet (root).
-          # En un runner self-hosted sin permisos, usar la cache del runner.
           DOTNET_INSTALL_DIR: ${{ runner.tool_cache }}/dotnet
         with:
           dotnet-version: "8.0.x"
 
-      - name: Restore
-        run: dotnet restore tests/WorkSpaceManager.IntegrationTests/WorkSpaceManager.IntegrationTests.csproj
+      - name: Restaurar dependencias
+        run: dotnet restore pruebas/WorkSpaceManager.PruebasIntegracion/WorkSpaceManager.PruebasIntegracion.csproj
 
-      - name: Tests de integracion
+      - name: Ejecutar pruebas de integración
         run: >
-          dotnet test tests/WorkSpaceManager.IntegrationTests/WorkSpaceManager.IntegrationTests.csproj
+          dotnet test pruebas/WorkSpaceManager.PruebasIntegracion/WorkSpaceManager.PruebasIntegracion.csproj
           --no-restore --configuration Release
-          --logger "trx;LogFileName=integration-tests.trx"
+          --logger "trx;LogFileName=pruebas-integracion.trx"
           --results-directory TestResults
 
       - name: Publicar resultados
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: integration-tests-resultados
+          name: resultados-pruebas-integracion
           path: TestResults/*.trx
           if-no-files-found: ignore

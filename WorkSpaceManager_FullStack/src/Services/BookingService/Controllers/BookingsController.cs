@@ -231,4 +231,3 @@ public class BookingsController : ControllerBase
         return tenantId;
     }
 }
-// prueba 1

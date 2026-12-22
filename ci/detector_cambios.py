@@ -88,8 +88,6 @@ def load_projects(root: str) -> dict[str, dict]:
             rel = os.path.relpath(full, root).replace(os.sep, "/")
             with open(full, encoding="utf-8-sig") as handle:
                 info = parse_csproj_text(handle.read(), rel)
-            # Los proyectos de test se ejecutan en sus propios workflows y no
-            # forman parte del grafo de builds de la aplicacion.
             if info["kind"] == "test":
                 continue
             projects[rel] = info

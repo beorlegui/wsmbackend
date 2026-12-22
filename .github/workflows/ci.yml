@@ -73,8 +73,6 @@ jobs:
 
       - uses: actions/setup-dotnet@v4
         env:
-          # Por defecto setup-dotnet instala en /usr/share/dotnet (root).
-          # En un runner self-hosted sin permisos, usar la cache del runner.
           DOTNET_INSTALL_DIR: ${{ runner.tool_cache }}/dotnet
         with:
           dotnet-version: "8.0.x"

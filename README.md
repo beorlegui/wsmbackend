@@ -1,94 +1,48 @@
 # wsmbackend
 
-Backend .NET 8 de WorkSpaceManager con integración continua incremental en GitHub Actions.
+Backend de WorkSpaceManager en .NET 8 con integración continua y pruebas automáticas en GitHub Actions.
 
 ## Estructura
 
-```
-.
-├── .github/workflows/
-│   ├── ci.yml                 # pipeline principal (detectar cambios -> build de afectados)
-│   ├── unit-tests.yml         # pruebas unitarias (xUnit)
-│   ├── integration-tests.yml  # pruebas de integración de BookingService
-│   └── runner-smoke.yml       # prueba mínima del runner self-hosted
-├── ci/
-│   ├── detector_cambios.py    # calcula los proyectos .NET afectados por un diff
-│   └── test_detector_cambios.py
-├── tests/
-│   ├── WorkSpaceManager.UnitTests/         # ApiResponse/PagedResponse y JwtService
-│   └── WorkSpaceManager.IntegrationTests/  # API BookingService (WebApplicationFactory + EF InMemory)
-├── scripts/
-│   └── check-env.sh           # informe de entorno del runner
-├── WorkSpaceManager.sln
-└── WorkSpaceManager_FullStack/src/
-    ├── Services/              # ApiGateway, Audit, BookingService, Identity, SpaceManagementService
-    └── Shared/                # Common, DTOs, Models
-```
+- `WorkSpaceManager_FullStack/src/Services/`: microservicios ApiGateway, Audit, BookingService, Identity y SpaceManagementService.
+- `WorkSpaceManager_FullStack/src/Shared/`: librerías compartidas Common, DTOs y Models.
+- `pruebas/WorkSpaceManager.PruebasUnitarias/`: pruebas unitarias de las respuestas de la API, la paginación y el servicio de JWT.
+- `pruebas/WorkSpaceManager.PruebasIntegracion/`: pruebas de integración de la API de reservas.
+- `ci/`: detector de cambios que calcula qué proyectos .NET se tienen que compilar.
+- `.github/workflows/`: workflows de integración continua y de pruebas.
+- `WorkSpaceManager.sln`: solución con todos los proyectos.
 
-## Tests
+## Integración continua
 
-- `tests/WorkSpaceManager.UnitTests` (xUnit): `ApiResponse`/`PagedResponse` y `JwtService`
-  (firma y claims del JWT, expiración, refresh token). No usan base de datos ni red.
-- `tests/WorkSpaceManager.IntegrationTests` (xUnit + `WebApplicationFactory` + EF InMemory):
-  arrancan `BookingService` en memoria, sin SQL Server ni Keycloak. El `DbContext` de SQL Server
-  se sustituye por EF InMemory y `JwtBearer` por un esquema de autenticación de prueba que lee
-  las cabeceras `X-Test-User`, `X-Test-Tenant` y `X-Test-Roles`. Cubren `/health`, 401 sin
-  autenticar, crear y listar reservas, conflicto de horario, recurso inexistente y autorización
-  por rol.
+`ci.yml` se ejecuta en cada push y pull request a `main`. Primero lanza las pruebas del detector de cambios y calcula qué proyectos se han visto afectados por el diff. Después compila en paralelo solo esos proyectos, con un job por proyecto. Si el cambio afecta a `ci/`, a la configuración global de .NET o al propio `ci.yml`, compila todos los proyectos.
 
-Los proyectos que referencian `Microsoft.NET.Test.Sdk` se excluyen del grafo de
-`ci/detector_cambios.py`: sus cambios no disparan el build de la aplicación. Se ejecutan en
-workflows independientes (`unit-tests.yml` e `integration-tests.yml`), que corren en el runner
-self-hosted con la misma configuración de `setup-dotnet` que `ci.yml` y publican el `.trx`
-como artefacto.
+Los proyectos de prueba no entran en ese cálculo porque tienen workflows propios:
 
-## CI
+- `pruebas-unitarias.yml`: ejecuta las pruebas unitarias y publica el fichero `.trx` como artefacto.
+- `pruebas-integracion.yml`: ejecuta las pruebas de integración y publica el fichero `.trx` como artefacto.
 
-Disparadores de `ci.yml`: `push` a `main`, `pull_request` a `main` y `workflow_dispatch`
-(con opción `force_all`).
+Los tres workflows se ejecutan en el runner self-hosted del repositorio con la etiqueta `gpi-container`.
 
-1. Job `detect` (runs-on `[self-hosted, linux, gpi-container]`):
-   - Ejecuta `python3 ci/test_detector_cambios.py -v`.
-   - Ejecuta `python3 ci/detector_cambios.py --base <base> --head <head>` y escribe la
-     matriz de proyectos afectados en `$GITHUB_OUTPUT`.
-   - Si el cambio es global (`ci/`, `.github/workflows/ci.yml`, `Directory.Build.props`,
-     `global.json`, `NuGet.config`, etc.) o no se puede calcular la base, construye todos.
-2. Job `build`: matriz con los proyectos afectados y no cubiertos por otro build;
-   `dotnet restore` + `dotnet build` por proyecto. Si no hay proyectos afectados, no corre.
+## Pruebas
 
-`runner-smoke.yml` solo se dispara manualmente o al cambiar `scripts/check-env.sh` /
-el propio workflow, y publica `env-report.md` como artefacto.
+Las pruebas unitarias comprueban `ApiResponse`, `PagedResponse` y `JwtService` sin usar base de datos ni red.
 
-### Requisito del runner
+Las pruebas de integración levantan BookingService en memoria con EF InMemory y una autenticación de prueba que lee las cabeceras `X-Usuario-Prueba`, `X-Organizacion-Prueba` y `X-Roles-Prueba`. No necesitan SQL Server ni Keycloak. Comprueban el estado de salud, el acceso sin autenticar, la creación y consulta de reservas, el conflicto de horario, el escritorio inexistente y la autorización por rol.
 
-El runner self-hosted debe estar registrado en el repo con la etiqueta `gpi-container`
-además de las que añade GitHub por defecto (`self-hosted`, `Linux`, `X64`). Debe
-instalarse **fuera** del directorio del repo (por ejemplo `~/actions-runner`).
-
-`setup-dotnet` instala por defecto en `/usr/share/dotnet`, que no es escribible por
-el usuario del runner; por eso el workflow define
-`DOTNET_INSTALL_DIR=${{ runner.tool_cache }}/dotnet` en ese paso.
-
-## Pruebas locales
+Para ejecutarlas en local:
 
 ```bash
 python3 ci/test_detector_cambios.py -v
-
-# pruebas unitarias y de integración
-dotnet test tests/WorkSpaceManager.UnitTests/WorkSpaceManager.UnitTests.csproj
-dotnet test tests/WorkSpaceManager.IntegrationTests/WorkSpaceManager.IntegrationTests.csproj
-
-# analizar un diff concreto (necesita historial git)
-python3 ci/detector_cambios.py --base <sha_base> --head HEAD
-
-# forzar build de todo
-python3 ci/detector_cambios.py --all
+dotnet test pruebas/WorkSpaceManager.PruebasUnitarias/WorkSpaceManager.PruebasUnitarias.csproj
+dotnet test pruebas/WorkSpaceManager.PruebasIntegracion/WorkSpaceManager.PruebasIntegracion.csproj
 ```
 
-## Configuración y secretos
+Para ver qué proyectos compilaría un diff concreto:
 
-Los `appsettings.json` del repo contienen placeholders (`CAMBIAR: ...`). No subas
-credenciales reales. En el laboratorio se pueden aportar con variables de entorno
-(`ConnectionStrings__DefaultConnection`, `JWT__Secret`, `Keycloak__ClientSecret`) o
-con un `appsettings.Development.json` local, que está ignorado por git.
+```bash
+python3 ci/detector_cambios.py --base <commit_base> --head HEAD
+```
 
+## Configuración
+
+Las cadenas de conexión, el secreto JWT y el secreto de Keycloak se configuran con las variables de entorno `ConnectionStrings__DefaultConnection`, `JWT__Secret` y `Keycloak__ClientSecret`. Los valores de los `appsettings.json` del repositorio están vacíos.

@@ -118,7 +118,6 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 
-# Laboratorio: runner self-hosted (debe vivir fuera del repo) y artefactos
 actions-runner/
 env-report.md
 

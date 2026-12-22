@@ -38,10 +38,10 @@ BASE_FILES = {
     "src/Shared/Models/Space.cs": "// models\n",
     "docs/README.md": "docs\n",
     "frontend/web/package.json": "{}\n",
-    "tests/UnitTests/UnitTests.csproj": csproj(
+    "pruebas/Unitarias/Unitarias.csproj": csproj(
         packages=[("Microsoft.NET.Test.Sdk", "17.8.0"), ("xunit", "2.6.6")]
     ),
-    "tests/UnitTests/ApiResponseTests.cs": "// test\n",
+    "pruebas/Unitarias/PruebasRespuestaApi.cs": "// test\n",
     "ci/detector_cambios.py": "# stub\n",
 }
 
@@ -100,17 +100,17 @@ class DetectChangesTest(unittest.TestCase):
         self.assertEqual(kinds["Booking"], "service")
         self.assertEqual(kinds["Common"], "library")
 
-    def test_proyectos_de_test_fuera_del_grafo_de_builds(self):
+    def test_proyectos_de_prueba_fuera_del_grafo_de_compilacion(self):
         projects = dc.load_projects(self._tmp.name)
-        self.assertNotIn("tests/UnitTests/UnitTests.csproj", projects)
+        self.assertNotIn("pruebas/Unitarias/Unitarias.csproj", projects)
         self.assertEqual(len(projects), 5)
 
-    def test_cambios_en_tests_no_disparan_builds_de_la_aplicacion(self):
-        res = self.run_with({"tests/UnitTests/ApiResponseTests.cs": "// v2\n"})
+    def test_cambios_en_pruebas_no_disparan_compilaciones(self):
+        res = self.run_with({"pruebas/Unitarias/PruebasRespuestaApi.cs": "// v2\n"})
         self.assertEqual(res["mode"], "incremental")
         self.assertEqual(res["affected"], [])
         self.assertEqual(res["build_targets"], [])
-        self.assertEqual(res["ignored_files"], ["tests/UnitTests/ApiResponseTests.cs"])
+        self.assertEqual(res["ignored_files"], ["pruebas/Unitarias/PruebasRespuestaApi.cs"])
 
     # --- cambios -------------------------------------------------------
     def test_cambio_en_un_servicio_solo_construye_ese_servicio(self):
