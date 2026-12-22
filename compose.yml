@@ -22,7 +22,7 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        PROYECTO: WorkSpaceManager_FullStack/src/Services/Identity/IdentityService.csproj
+        SERVICIO: identity-service
         ENSAMBLADO: WorkSpaceManager.IdentityService.dll
         VERSION: ${VERSION:-local}
     image: wsmbackend/identity-service:${VERSION:-local}
@@ -45,7 +45,7 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        PROYECTO: WorkSpaceManager_FullStack/src/Services/Audit/AuditService.csproj
+        SERVICIO: audit-service
         ENSAMBLADO: WorkSpaceManager.AuditService.dll
         VERSION: ${VERSION:-local}
     image: wsmbackend/audit-service:${VERSION:-local}
@@ -68,7 +68,7 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        PROYECTO: WorkSpaceManager_FullStack/src/Services/BookingService/BookingService.csproj
+        SERVICIO: booking-service
         ENSAMBLADO: WorkSpaceManager.BookingService.dll
         VERSION: ${VERSION:-local}
     image: wsmbackend/booking-service:${VERSION:-local}
@@ -90,7 +90,7 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        PROYECTO: WorkSpaceManager_FullStack/src/Services/SpaceManagementService/SpaceManagementService.csproj
+        SERVICIO: space-service
         ENSAMBLADO: WorkSpaceManager.SpaceManagementService.dll
         VERSION: ${VERSION:-local}
     image: wsmbackend/space-service:${VERSION:-local}
@@ -112,7 +112,7 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        PROYECTO: WorkSpaceManager_FullStack/src/Services/ApiGateway/ApiGateway.csproj
+        SERVICIO: api-gateway
         ENSAMBLADO: WorkSpaceManager.ApiGateway.dll
         VERSION: ${VERSION:-local}
     image: wsmbackend/api-gateway:${VERSION:-local}
