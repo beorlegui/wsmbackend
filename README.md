@@ -43,6 +43,10 @@ El runner self-hosted debe estar registrado en el repo con la etiqueta `gpi-cont
 además de las que añade GitHub por defecto (`self-hosted`, `Linux`, `X64`). Debe
 instalarse **fuera** del directorio del repo (por ejemplo `~/actions-runner`).
 
+`setup-dotnet` instala por defecto en `/usr/share/dotnet`, que no es escribible por
+el usuario del runner; por eso el workflow define
+`DOTNET_INSTALL_DIR=${{ runner.tool_cache }}/dotnet` en ese paso.
+
 ## Pruebas locales
 
 ```bash
