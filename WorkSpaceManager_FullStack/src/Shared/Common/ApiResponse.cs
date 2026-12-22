@@ -88,3 +88,4 @@ public class ValidationResponse
     public bool IsValid { get; set; }
     public List<ValidationError> Errors { get; set; } = new();
 }
+// prueba 2
