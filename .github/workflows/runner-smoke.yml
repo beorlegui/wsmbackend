@@ -1,0 +1,29 @@
+name: Runner smoke test
+
+# Pipeline mínimo: comprueba que el runner del contenedor recoge trabajos
+# y deja el informe de entorno como evidencia.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/check-env.sh'
+      - '.github/workflows/runner-smoke.yml'
+
+jobs:
+  smoke:
+    name: Entorno del runner
+    runs-on: [self-hosted, linux, gpi-container]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Informe de entorno
+        run: |
+          chmod +x scripts/check-env.sh
+          ./scripts/check-env.sh | tee env-report.md
+          cat env-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: env-report
+          path: env-report.md

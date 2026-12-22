@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      force_all:
+        description: "Construir todos los proyectos aunque no haya cambios"
+        type: boolean
+        default: false
+
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
+
+jobs:
+  detect:
+    name: Detectar cambios
+    runs-on: [self-hosted, linux, gpi-container]
+    timeout-minutes: 10
+    outputs:
+      mode: ${{ steps.detect.outputs.mode }}
+      has_work: ${{ steps.detect.outputs.has_work }}
+      matrix: ${{ steps.detect.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Autotest del detector
+        run: python3 ci/test_detector_cambios.py -v
+
+      - name: Calcular proyectos afectados
+        id: detect
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BASE: ${{ github.event.before }}
+          FORCE_ALL: ${{ inputs.force_all }}
+        run: |
+          BASE="$PUSH_BASE"
+          if [ "$EVENT" = "pull_request" ]; then BASE="$PR_BASE"; fi
+          ARGS=()
+          if [ "$FORCE_ALL" = "true" ]; then ARGS+=(--all); fi
+          python3 ci/detector_cambios.py \
+            --base "$BASE" --head "$GITHUB_SHA" \
+            --github-output "$GITHUB_OUTPUT" \
+            --summary "$GITHUB_STEP_SUMMARY" \
+            "${ARGS[@]}"
+
+  build:
+    name: Build ${{ matrix.name }}
+    needs: detect
+    if: needs.detect.outputs.has_work == 'true'
+    runs-on: [self-hosted, linux, gpi-container]
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.detect.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restore
+        env:
+          PROJECT: ${{ matrix.project }}
+        run: dotnet restore "$PROJECT"
+
+      - name: Build
+        env:
+          PROJECT: ${{ matrix.project }}
+          NAME: ${{ matrix.name }}
+        run: |
+          START=$(date +%s)
+          dotnet build "$PROJECT" --no-restore --configuration Release -p:ContinuousIntegrationBuild=true
+          END=$(date +%s)
+          echo "### ${NAME}: build en $((END - START)) s" >> "$GITHUB_STEP_SUMMARY"
