@@ -65,3 +65,4 @@ Los `appsettings.json` del repo contienen placeholders (`CAMBIAR: ...`). No suba
 credenciales reales. En el laboratorio se pueden aportar con variables de entorno
 (`ConnectionStrings__DefaultConnection`, `JWT__Secret`, `Keycloak__ClientSecret`) o
 con un `appsettings.Development.json` local, que está ignorado por git.
+
