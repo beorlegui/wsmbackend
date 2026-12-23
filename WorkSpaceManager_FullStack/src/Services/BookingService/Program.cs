@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using Serilog;
 using WorkSpaceManager.BookingService.Data;
 using WorkSpaceManager.BookingService.Services;
 
@@ -113,9 +114,9 @@ builder.Services.AddHealthChecks()
     .AddDbContextCheck<BookingDbContext>();
 
 // Logging
-builder.Logging.ClearProviders();
-builder.Logging.AddConsole();
-builder.Logging.AddDebug();
+builder.Host.UseSerilog((context, configuration) => configuration
+    .ReadFrom.Configuration(context.Configuration)
+    .WriteTo.Console());
 
 var app = builder.Build();
 
