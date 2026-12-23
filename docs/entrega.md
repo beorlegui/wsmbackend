@@ -24,6 +24,7 @@ El último despliegue verificado está en verde y los siete contenedores están 
 | #1 | `mejoras` | Keycloak ejecutado como usuario no root (`USER 1000`), `EnsureCreatedAsync()` en los cuatro servicios y exclusión de `ci/**` y `**/Program.cs` en la cobertura de SonarCloud. Quality Gate y checks en verde. |
 | #2 | `fix/version-despliegue` | Corrige la colisión de la variable `VERSION` con MSBuild: se usa `IMAGEN_VERSION` para publicar y `VERSION` solo se exporta para Docker Compose. Checks en verde. |
 | #3 | `fix/gateway-health` | Elimina `Urls: http://0.0.0.0:5000` de `ApiGateway/appsettings.json` para que el contenedor escuche en el puerto 80, y atiende `GET /health` antes de Ocelot para evitar el 404. Checks en verde. |
+| #4 | `entrega/dependabot-y-documentacion` | Añade Dependabot, `dependencias.yml` con Dependency Review, badges y diagramas Mermaid en el README y este documento de evidencias. Checks en verde tras habilitar Dependency Graph y Dependabot alerts. |
 
 ## 3. Evidencia del despliegue
 
@@ -131,7 +132,8 @@ curl -fsS -H "Authorization: Bearer ${TOKEN}" \
 - `calidad.yml`: `dotnet format` y SonarCloud con Quality Gate y cobertura OpenCover.
 - `sbom.yml`: SBOM CycloneDX de la solución como artefacto.
 - `dependencias.yml`: Dependency Review bloquea vulnerabilidades altas o críticas en PRs.
-- `.github/dependabot.yml`: actualizaciones semanales agrupadas de NuGet, GitHub Actions y Docker.
+- `.github/dependabot.yml`: actualizaciones semanales agrupadas de NuGet, GitHub Actions y Docker; se ignoran las versiones mayores para no saltar automáticamente de `.NET 8`, Keycloak 22 o acciones v4 sin revisión.
+- Seguridad del repositorio habilitada: Dependency Graph, Dependabot alerts y Dependabot security updates.
 - Contenedores de servicios y Keycloak ejecutados como usuario no root.
 
 ## 8. Checklist de la entrega
