@@ -14,14 +14,26 @@ Backend de WorkSpaceManager en .NET 8 con integración continua y pruebas autom�
 
 ## Integración continua
 
-`ci.yml` se ejecuta en cada push y pull request a `main`. Primero lanza las pruebas del detector de cambios y calcula qué proyectos se han visto afectados por el diff. Después compila en paralelo solo esos proyectos, con un job por proyecto. Si el cambio afecta a `ci/`, a la configuración global de .NET o al propio `ci.yml`, compila todos los proyectos.
+`ci.yml` se ejecuta en cada pull request a `main` y, al hacer push a `main`, dentro de `despliegue.yml`. Primero lanza las pruebas del detector de cambios y calcula qué proyectos se han visto afectados por el diff. Después compila en paralelo solo esos proyectos, con un job por proyecto. Si el cambio afecta a `ci/`, a la configuración global de .NET o al propio `ci.yml`, compila todos los proyectos.
 
 Los proyectos de prueba no entran en ese cálculo porque tienen workflows propios:
 
 - `pruebas-unitarias.yml`: ejecuta las pruebas unitarias y publica el fichero `.trx` como artefacto.
 - `pruebas-integracion.yml`: ejecuta las pruebas de integración y publica el fichero `.trx` como artefacto.
 
-Los tres workflows se ejecutan en el runner self-hosted del repositorio con la etiqueta `gpi-container`.
+Además hay workflows de secretos (`secretos.yml`), SAST (`sast.yml`), calidad (`calidad.yml`), SBOM (`sbom.yml`) y code churn (`churn.yml`).
+
+## Despliegue
+
+`despliegue.yml` se ejecuta en cada push a `main` que cambia código o configuración y en cada etiqueta `v*`. Solo despliega si pasan la compilación, las pruebas unitarias y de integración, la revisión de secretos y el análisis SAST. Levanta con Docker Compose SQL Server, Keycloak y los cinco servicios, y comprueba las rutas `/health` y una petición autenticada.
+
+Necesita los secretos `SQLSERVER_PASSWORD`, `JWT_SECRET` y `KEYCLOAK_PASSWORD` en el entorno `production` o en el repositorio.
+
+## Métricas DORA
+
+`monitor.yml` comprueba los servicios cada 15 minutos y abre o cierra una issue con la etiqueta `incidencia`. `dora.yml` calcula las cuatro métricas a partir de los despliegues a `production` y de esas issues.
+
+Los workflows se ejecutan en el runner self-hosted del repositorio con la etiqueta `gpi-container`.
 
 ## Pruebas
 

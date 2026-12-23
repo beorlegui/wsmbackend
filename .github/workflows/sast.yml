@@ -1,13 +1,7 @@
 name: SAST
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'WorkSpaceManager_FullStack/**'
-      - 'pruebas/**'
-      - 'ci/**'
-      - '.github/workflows/sast.yml'
+  workflow_call:
   pull_request:
     branches: [main]
     paths:

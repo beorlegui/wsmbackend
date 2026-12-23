@@ -1,13 +1,7 @@
 name: Pruebas unitarias
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'WorkSpaceManager_FullStack/**'
-      - 'pruebas/WorkSpaceManager.PruebasUnitarias/**'
-      - 'WorkSpaceManager.sln'
-      - '.github/workflows/pruebas-unitarias.yml'
+  workflow_call:
   pull_request:
     branches: [main]
     paths:

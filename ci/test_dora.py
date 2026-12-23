@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+
+import os
+import sys
+import unittest
+from datetime import datetime, timedelta, timezone
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import calcular_dora as dora
+import monitor
+
+T = datetime(2026, 1, 10, tzinfo=timezone.utc)
+
+
+def h(n):
+    return T + timedelta(hours=n)
+
+
+class PruebasDora(unittest.TestCase):
+    def test_cuatro_metricas(self):
+        despliegues = [
+            {"id": 1, "sha": "a", "fin": h(0), "correcto": True},
+            {"id": 2, "sha": "b", "fin": h(5), "correcto": False},
+            {"id": 3, "sha": "c", "fin": h(10), "correcto": True},
+            {"id": 4, "sha": "d", "fin": h(20), "correcto": True},
+        ]
+        incidencias = [{"abierta": h(11), "cerrada": h(13)}]
+        r = dora.calcular(despliegues, incidencias, h(-24), h(24),
+                          commits=lambda anterior, sha: [{"a": h(-1), "c": h(6), "d": h(18)}[sha]])
+        self.assertEqual(r["frecuencia_por_dia"], 1.5)
+        self.assertEqual(r["tiempo_entrega_horas"], 2)
+        self.assertEqual(r["tasa_fallos_porcentaje"], 50.0)
+        self.assertEqual(r["tiempo_recuperacion_horas"], 2)
+
+    def test_sin_datos(self):
+        r = dora.calcular([], [], h(-24), h(0))
+        self.assertIsNone(r["tasa_fallos_porcentaje"])
+        self.assertIn("sin datos", dora.tabla(r))
+
+
+class PruebasMonitor(unittest.TestCase):
+    def ejecutar(self, fallos, abiertas):
+        llamadas = []
+
+        def falsa(metodo, ruta, datos=None):
+            llamadas.append(metodo)
+            return abiertas if metodo == "GET" else {}
+
+        return monitor.gestionar(fallos, falsa), llamadas
+
+    def test_abre_una_sola_incidencia(self):
+        self.assertEqual(self.ejecutar(["health"], [])[0], "abierta")
+        abierta = [{"number": 1, "title": monitor.TITULO}]
+        self.assertEqual(self.ejecutar(["health"], abierta), ("sin cambios", ["GET"]))
+
+    def test_cierra_al_recuperarse(self):
+        abierta = [{"number": 1, "title": monitor.TITULO}]
+        self.assertEqual(self.ejecutar([], abierta), ("cerrada", ["GET", "POST", "PATCH"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

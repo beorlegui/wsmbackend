@@ -1,0 +1,26 @@
+name: Monitor
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: monitor
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  monitor:
+    name: Comprobar los servicios
+    runs-on: [self-hosted, linux, gpi-container]
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Comprobar y gestionar la incidencia
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 ci/monitor.py

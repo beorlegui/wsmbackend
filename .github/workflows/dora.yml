@@ -1,0 +1,37 @@
+name: Métricas DORA
+
+on:
+  workflow_run:
+    workflows: [Entrega]
+    types: [completed]
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: read
+  issues: read
+
+jobs:
+  dora:
+    name: Calcular métricas
+    runs-on: [self-hosted, linux, gpi-container]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Autotest
+        run: python3 ci/test_dora.py -v
+
+      - name: Calcular
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 ci/calcular_dora.py --dias 30
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: metricas-dora
+          path: dora.json

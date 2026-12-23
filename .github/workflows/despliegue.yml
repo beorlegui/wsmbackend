@@ -1,27 +1,51 @@
-name: Despliegue
+name: Entrega
 
 on:
-  workflow_run:
-    workflows: [CI]
-    types: [completed]
-    branches: [main]
   push:
+    branches: [main]
+    paths:
+      - 'WorkSpaceManager_FullStack/**'
+      - 'pruebas/**'
+      - 'WorkSpaceManager.sln'
+      - 'ci/**'
+      - 'Dockerfile'
+      - 'compose.yml'
+      - 'keycloak/**'
+      - 'scripts/desplegar.sh'
+      - '.github/workflows/ci.yml'
+      - '.github/workflows/despliegue.yml'
+      - '.github/workflows/pruebas-*.yml'
+      - '.github/workflows/sast.yml'
     tags:
       - "v*"
   workflow_dispatch:
-
-concurrency:
-  group: despliegue-production
-  cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
+  compilacion:
+    uses: ./.github/workflows/ci.yml
+  unitarias:
+    uses: ./.github/workflows/pruebas-unitarias.yml
+  integracion:
+    uses: ./.github/workflows/pruebas-integracion.yml
+  secretos:
+    uses: ./.github/workflows/secretos.yml
+  sast:
+    uses: ./.github/workflows/sast.yml
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+
   desplegar:
     name: Desplegar en production
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    needs: [compilacion, unitarias, integracion, secretos, sast]
     runs-on: [self-hosted, linux, gpi-container]
+    concurrency:
+      group: despliegue-production
+      cancel-in-progress: false
     environment:
       name: production
       url: http://localhost:5000
@@ -29,7 +53,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
           fetch-depth: 0
 
       - uses: actions/setup-dotnet@v4
@@ -52,4 +75,5 @@ jobs:
           VERSION: ${{ steps.version.outputs.valor }}
           SQLSERVER_PASSWORD: ${{ secrets.SQLSERVER_PASSWORD }}
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          KEYCLOAK_PASSWORD: ${{ secrets.KEYCLOAK_PASSWORD }}
         run: ./scripts/desplegar.sh
