@@ -7,6 +7,7 @@ on:
     paths:
       - 'WorkSpaceManager_FullStack/**'
       - 'pruebas/WorkSpaceManager.PruebasIntegracion/**'
+      - 'pruebas/WorkSpaceManager.PruebasIntegracionEspacios/**'
       - 'WorkSpaceManager.sln'
       - '.github/workflows/pruebas-integracion.yml'
   workflow_dispatch:
@@ -45,6 +46,14 @@ jobs:
           dotnet test pruebas/WorkSpaceManager.PruebasIntegracion/WorkSpaceManager.PruebasIntegracion.csproj
           --no-restore --configuration Release
           --logger "trx;LogFileName=pruebas-integracion.trx"
+          --results-directory TestResults
+
+      - name: Ejecutar pruebas de integración de espacios
+        if: success() || failure()
+        run: >
+          dotnet test pruebas/WorkSpaceManager.PruebasIntegracionEspacios/WorkSpaceManager.PruebasIntegracionEspacios.csproj
+          --configuration Release
+          --logger "trx;LogFileName=pruebas-integracion-espacios.trx"
           --results-directory TestResults
 
       - name: Publicar resultados

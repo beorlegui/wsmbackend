@@ -32,6 +32,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WorkSpaceManager.PruebasUni
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WorkSpaceManager.PruebasIntegracion", "pruebas\WorkSpaceManager.PruebasIntegracion\WorkSpaceManager.PruebasIntegracion.csproj", "{38C9C7C4-033D-4DEB-B694-B9E4E9F5BDA1}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WorkSpaceManager.PruebasIntegracionEspacios", "pruebas\WorkSpaceManager.PruebasIntegracionEspacios\WorkSpaceManager.PruebasIntegracionEspacios.csproj", "{12E3B6D5-F664-4510-8040-1059C6E43740}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -78,6 +80,10 @@ Global
 		{38C9C7C4-033D-4DEB-B694-B9E4E9F5BDA1}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{38C9C7C4-033D-4DEB-B694-B9E4E9F5BDA1}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{38C9C7C4-033D-4DEB-B694-B9E4E9F5BDA1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{12E3B6D5-F664-4510-8040-1059C6E43740}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{12E3B6D5-F664-4510-8040-1059C6E43740}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{12E3B6D5-F664-4510-8040-1059C6E43740}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{12E3B6D5-F664-4510-8040-1059C6E43740}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -96,6 +102,7 @@ Global
 		{33333333-4444-5555-6666-777777777777} = {A1B2C3D4-E5F6-7890-ABCD-EF1234567890}
 		{3176FB81-EC3A-4EEB-A419-4F7921D63F67} = {ADE78C67-1B63-4596-A5ED-272F5C4A0FE9}
 		{38C9C7C4-033D-4DEB-B694-B9E4E9F5BDA1} = {ADE78C67-1B63-4596-A5ED-272F5C4A0FE9}
+		{12E3B6D5-F664-4510-8040-1059C6E43740} = {ADE78C67-1B63-4596-A5ED-272F5C4A0FE9}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {720B0938-E056-497C-969F-88143BCA8128}

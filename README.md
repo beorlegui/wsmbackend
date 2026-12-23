@@ -8,6 +8,7 @@ Backend de WorkSpaceManager en .NET 8 con integración continua y pruebas autom�
 - `WorkSpaceManager_FullStack/src/Shared/`: librerías compartidas Common, DTOs y Models.
 - `pruebas/WorkSpaceManager.PruebasUnitarias/`: pruebas unitarias de las respuestas de la API, la paginación y el servicio de JWT.
 - `pruebas/WorkSpaceManager.PruebasIntegracion/`: pruebas de integración de la API de reservas.
+- `pruebas/WorkSpaceManager.PruebasIntegracionEspacios/`: pruebas de integración de la API de edificios y plantas.
 - `ci/`: detector de cambios que calcula qué proyectos .NET se tienen que compilar.
 - `.github/workflows/`: workflows de integración continua y de pruebas.
 - `WorkSpaceManager.sln`: solución con todos los proyectos.
@@ -29,11 +30,15 @@ Además hay workflows de secretos (`secretos.yml`), SAST (`sast.yml`), calidad (
 
 Necesita los secretos `SQLSERVER_PASSWORD`, `JWT_SECRET` y `KEYCLOAK_PASSWORD` en el entorno `production` o en el repositorio.
 
+## Runner
+
+Todos los workflows se ejecutan en el runner self-hosted del contenedor, con la etiqueta `gpi-container`.
+
 ## Métricas DORA
 
 `monitor.yml` comprueba los servicios cada 15 minutos y abre o cierra una issue con la etiqueta `incidencia`. `dora.yml` calcula las cuatro métricas a partir de los despliegues a `production` y de esas issues.
 
-Los workflows se ejecutan en el runner self-hosted del repositorio con la etiqueta `gpi-container`.
+
 
 ## Pruebas
 

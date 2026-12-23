@@ -39,7 +39,9 @@ def calcular(despliegues, incidencias, desde, hasta, commits=fechas_commits):
             fallidos.add(d["id"])
             continue
         if d["fin"] >= desde:
-            tiempos += [(d["fin"] - c).total_seconds() for c in commits(anterior, d["sha"])]
+            fechas = commits(anterior, d["sha"])
+            if fechas:
+                tiempos.append((d["fin"] - min(fechas)).total_seconds())
         anterior = d["sha"]
     for i in incidencias:
         previos = [d for d in despliegues if d["fin"] <= i["abierta"]]
@@ -53,7 +55,7 @@ def calcular(despliegues, incidencias, desde, hasta, commits=fechas_commits):
         "dias": dias,
         "despliegues": len(recientes),
         "despliegues_correctos": len(correctos),
-        "frecuencia_por_dia": round(len(correctos) / dias, 2),
+        "frecuencia_por_semana": round(7 * len(correctos) / dias, 2),
         "tiempo_entrega_horas": horas(mediana(tiempos)),
         "tasa_fallos_porcentaje": round(100 * len([d for d in recientes if d["id"] in fallidos]) / len(recientes), 1) if recientes else None,
         "tiempo_recuperacion_horas": horas(mediana(recuperacion)),
@@ -88,8 +90,8 @@ def leer_incidencias():
 
 
 def tabla(r):
-    filas = [("Frecuencia de despliegue (correctos por día)", r["frecuencia_por_dia"]),
-             ("Tiempo de entrega de cambios (horas, mediana)", r["tiempo_entrega_horas"]),
+    filas = [("Frecuencia de despliegue (correctos por semana)", r["frecuencia_por_semana"]),
+             ("Tiempo desde el primer commit hasta producción (horas, mediana)", r["tiempo_entrega_horas"]),
              ("Tasa de fallos de los cambios (%)", r["tasa_fallos_porcentaje"]),
              ("Tiempo de recuperación (horas, mediana)", r["tiempo_recuperacion_horas"])]
     lineas = [f"### Métricas DORA de los últimos {r['dias']} días", "",

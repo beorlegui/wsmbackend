@@ -57,7 +57,18 @@ def gestionar(fallos, llamar=api):
     return "sin cambios"
 
 
+def desplegando(llamar=api):
+    ultimos = llamar("GET", "deployments?environment=production&per_page=1")
+    if not ultimos:
+        return False
+    estados = llamar("GET", f"deployments/{ultimos[0]['id']}/statuses?per_page=1")
+    return not estados or estados[0]["state"] in ("waiting", "queued", "pending", "in_progress")
+
+
 def main():
+    if desplegando():
+        print("Hay un despliegue en curso, no se comprueba nada")
+        return
     fallos = comprobar(os.environ.get("URL_BASE", "http://localhost:5000"))
     print("Rutas que fallan:", ", ".join(fallos) or "ninguna")
     print("Incidencia:", gestionar(fallos))

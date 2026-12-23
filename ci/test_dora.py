@@ -27,7 +27,7 @@ class PruebasDora(unittest.TestCase):
         incidencias = [{"abierta": h(11), "cerrada": h(13)}]
         r = dora.calcular(despliegues, incidencias, h(-24), h(24),
                           commits=lambda anterior, sha: [{"a": h(-1), "c": h(6), "d": h(18)}[sha]])
-        self.assertEqual(r["frecuencia_por_dia"], 1.5)
+        self.assertEqual(r["frecuencia_por_semana"], 10.5)
         self.assertEqual(r["tiempo_entrega_horas"], 2)
         self.assertEqual(r["tasa_fallos_porcentaje"], 50.0)
         self.assertEqual(r["tiempo_recuperacion_horas"], 2)
@@ -56,6 +56,14 @@ class PruebasMonitor(unittest.TestCase):
     def test_cierra_al_recuperarse(self):
         abierta = [{"number": 1, "title": monitor.TITULO}]
         self.assertEqual(self.ejecutar([], abierta), ("cerrada", ["GET", "POST", "PATCH"]))
+
+    def test_detecta_un_despliegue_en_curso(self):
+        def con_estado(estado):
+            return lambda metodo, ruta: [{"id": 1}] if "environment" in ruta else [{"state": estado}]
+
+        self.assertTrue(monitor.desplegando(con_estado("in_progress")))
+        self.assertFalse(monitor.desplegando(con_estado("success")))
+        self.assertFalse(monitor.desplegando(lambda metodo, ruta: []))
 
 
 if __name__ == "__main__":
