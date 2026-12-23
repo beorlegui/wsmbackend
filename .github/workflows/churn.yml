@@ -34,7 +34,7 @@ jobs:
           python3 ci/calcular_churn.py --base "$BASE" --dias 30 \
             --json churn.json --resumen "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: code-churn
           path: churn.json
