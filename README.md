@@ -94,9 +94,9 @@ Además hay workflows de secretos (`secretos.yml`), SAST (`sast.yml`), calidad (
 - `secretos.yml` revisa el diff con Gitleaks.
 - `sast.yml` ejecuta CodeQL para C# y Python.
 - `dependencias.yml` usa Dependency Review y bloquea pull requests que introduzcan vulnerabilidades de severidad alta o crítica.
-- `.github/dependabot.yml` agrupa actualizaciones semanales de NuGet, GitHub Actions y Docker; los PR resultantes pasan por toda la batería de CI antes de poder mergearse.
+- `.github/dependabot.yml` agrupa actualizaciones semanales de NuGet, GitHub Actions y Docker; los PR resultantes pasan por toda la batería de CI antes de poder mergearse. Las versiones mayores se ignoran para evitar saltos automáticos incompatibles.
 - `sbom.yml` genera un SBOM CycloneDX de la solución y lo publica como artefacto.
-- `calidad.yml` ejecuta `dotnet format` y SonarCloud con Quality Gate y cobertura OpenCover.
+- `calidad.yml` ejecuta `dotnet format` y SonarCloud con Quality Gate y cobertura OpenCover. SonarCloud se omite en PRs de Dependabot porque GitHub no expone los secretos a esos workflows; el resto de comprobaciones de calidad y CI sí se ejecutan.
 
 ## Despliegue
 
