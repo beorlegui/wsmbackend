@@ -128,6 +128,7 @@ Para ejecutarlas en local:
 python3 ci/test_detector_cambios.py -v
 dotnet test pruebas/WorkSpaceManager.PruebasUnitarias/WorkSpaceManager.PruebasUnitarias.csproj
 dotnet test pruebas/WorkSpaceManager.PruebasIntegracion/WorkSpaceManager.PruebasIntegracion.csproj
+dotnet test pruebas/WorkSpaceManager.PruebasIntegracionEspacios/WorkSpaceManager.PruebasIntegracionEspacios.csproj
 ```
 
 Para ver qué proyectos compilaría un diff concreto:
