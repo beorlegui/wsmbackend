@@ -148,7 +148,7 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<SpaceDbContext>();
     try
     {
-        db.Database.EnsureCreated();
+        await db.Database.EnsureCreatedAsync();
         Console.WriteLine("Database initialization completed successfully");
     }
     catch (Exception ex)
