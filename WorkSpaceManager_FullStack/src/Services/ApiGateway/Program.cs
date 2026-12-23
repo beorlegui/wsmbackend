@@ -90,6 +90,17 @@ app.UseCors("AllowAll");
 // Custom middleware for logging
 app.Use(async (context, next) =>
 {
+    if (HttpMethods.IsGet(context.Request.Method) && context.Request.Path == "/health")
+    {
+        await context.Response.WriteAsJsonAsync(new
+        {
+            status = "Healthy",
+            service = "API Gateway",
+            timestamp = DateTime.UtcNow
+        });
+        return;
+    }
+
     var path = context.Request.Path;
     var method = context.Request.Method;
     Console.WriteLine($"[API Gateway] {method} {path}");
@@ -98,14 +109,6 @@ app.Use(async (context, next) =>
 
     Console.WriteLine($"[API Gateway] {method} {path} - Status: {context.Response.StatusCode}");
 });
-
-// Health check endpoint
-app.MapGet("/health", () => Results.Ok(new
-{
-    status = "Healthy",
-    service = "API Gateway",
-    timestamp = DateTime.UtcNow
-}));
 
 // Gateway info endpoint
 app.MapGet("/", () => Results.Ok(new
