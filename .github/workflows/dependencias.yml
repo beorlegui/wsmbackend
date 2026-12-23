@@ -1,0 +1,27 @@
+name: Revisión de dependencias
+
+on:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: dependencias-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  revisar:
+    name: Revisar dependencias
+    runs-on: [self-hosted, linux, gpi-container]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Revisar vulnerabilidades de las dependencias nuevas
+        uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: on-failure

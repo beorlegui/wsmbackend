@@ -1,0 +1,149 @@
+# Entrega GPI II — Evidencias de CI/CD, seguridad y operación
+
+Repositorio: [beorlegui/wsmbackend](https://github.com/beorlegui/wsmbackend)  
+Fecha de las evidencias: 23/12/2026
+
+## 1. Resumen
+
+El proyecto tiene un pipeline completo en GitHub Actions sobre un runner self-hosted en la VM del laboratorio:
+
+- Integración continua selectiva por proyecto afectado.
+- Pruebas unitarias y de integración con artefactos `.trx`.
+- Seguridad: revisión de secretos, SAST con CodeQL, SonarCloud, SBOM y Dependency Review.
+- Despliegue en `production` con Docker Compose, healthchecks y smoke test autenticado contra Keycloak.
+- Monitorización periódica con apertura/cierre automático de incidencias.
+- Cálculo automático de las cuatro métricas DORA.
+- Actualizaciones de dependencias con Dependabot.
+
+El último despliegue verificado está en verde y los siete contenedores están `healthy`.
+
+## 2. Pull requests realizados
+
+| PR | Rama | Cambios principales |
+|---|---|---|
+| #1 | `mejoras` | Keycloak ejecutado como usuario no root (`USER 1000`), `EnsureCreatedAsync()` en los cuatro servicios y exclusión de `ci/**` y `**/Program.cs` en la cobertura de SonarCloud. Quality Gate y checks en verde. |
+| #2 | `fix/version-despliegue` | Corrige la colisión de la variable `VERSION` con MSBuild: se usa `IMAGEN_VERSION` para publicar y `VERSION` solo se exporta para Docker Compose. Checks en verde. |
+| #3 | `fix/gateway-health` | Elimina `Urls: http://0.0.0.0:5000` de `ApiGateway/appsettings.json` para que el contenedor escuche en el puerto 80, y atiende `GET /health` antes de Ocelot para evitar el 404. Checks en verde. |
+
+## 3. Evidencia del despliegue
+
+- Run correcto: [Entrega 51333762878](https://github.com/beorlegui/wsmbackend/actions/runs/51333762878) sobre el commit `0481570`.
+- Jobs completados en verde: secretos, pruebas de integración, SAST Python, SAST C#, detección de cambios, pruebas unitarias, compilación de `ApiGateway` y `Desplegar en production`.
+- Durante el despliegue se publicaron los cinco servicios, se construyeron sus imágenes, se levantó el entorno y se ejecutó el smoke test:
+  - `GET /health` en gateway.
+  - `GET /health/booking`, `/health/space`, `/health/identity` y `/health/audit`.
+  - Obtención de token en Keycloak.
+  - `GET /api/buildings` autenticado.
+- Todos los contenedores terminaron `healthy`.
+
+Problemas reales detectados y corregidos durante la puesta en marcha:
+
+1. Faltaba el secreto `KEYCLOAK_PASSWORD`.
+2. Un `VERSION` con formato de hash de git rompía `dotnet publish` al interpretarlo MSBuild.
+3. El disco de 20G de la VM se llenó durante el primer despliegue; se limpiaron contenedores/imágenes de prácticas anteriores y cachés del runner.
+4. El gateway escuchaba en el puerto 5000 en lugar de 80 y Ocelot interceptaba `/health`.
+
+## 4. Memoria y disco en la VM
+
+Medición con `free -h` y `docker stats --no-stream`:
+
+| Estado | Memoria usada | Memoria disponible | Swap usado |
+|---|---:|---:|---:|
+| Línea base sin contenedores | 1,3Gi | 6,7Gi | 76Mi |
+| Servicios desplegados | 3,8Gi | 4,2Gi | 266Mi |
+
+Consumo por contenedor con los servicios levantados:
+
+| Contenedor | CPU | Memoria | % memoria |
+|---|---:|---:|---:|
+| sqlserver | 5,13 % | 1,875GiB | 23,44 % |
+| keycloak | 3,82 % | 439,7MiB | 5,37 % |
+| audit-service | 0,01 % | 135,6MiB | 1,66 % |
+| space-service | 0,01 % | 103,9MiB | 1,27 % |
+| identity-service | 0,01 % | 98,05MiB | 1,20 % |
+| booking-service | 0,01 % | 93,02MiB | 1,14 % |
+| api-gateway | 0,01 % | 58,93MiB | 0,72 % |
+
+Los contenedores suman aproximadamente **2,85GiB**. El disco de la VM es de 20G; tras el despliegue quedaron 1,3G libres, por lo que conviene limpiar las imágenes de versiones antiguas (`docker image prune`) después de cada entrega.
+
+## 5. Métricas DORA y monitorización
+
+Workflow DORA: [run 51336692958](https://github.com/beorlegui/wsmbackend/actions/runs/51336692958), terminado en `success` y con el artefacto `metricas-dora`.
+
+Valores calculados a los 30 días (23/12/2026):
+
+| Métrica | Valor |
+|---|---:|
+| Despliegues | 11 (1 correcto) |
+| Frecuencia de despliegue | 0,23 correctos/semana |
+| Tiempo desde el primer commit hasta producción (mediana) | 0,26 h |
+| Tasa de fallos de los cambios | 90,9 % |
+| Tiempo de recuperación (mediana) | sin datos |
+
+La tasa de fallos refleja el proceso real de puesta en marcha: los primeros despliegues fallaron por secreto ausente, versión inválida, disco lleno y healthcheck del gateway. Cada fallo quedó registrado y corregido en un PR posterior.
+
+### Demostración del ciclo de incidencia
+
+`monitor.yml` comprueba cada 15 minutos las rutas de salud y abre o cierra una issue con etiqueta `incidencia`. Para demostrar el ciclo completo y generar un valor de MTTR:
+
+```bash
+docker stop wsmbackend-identity-service-1
+```
+
+Lanzar `Monitor` desde GitHub Actions (o con `gh workflow run monitor.yml -R beorlegui/wsmbackend --ref main`). Debe aparecer una issue `[monitor] El servicio no responde` con la etiqueta `incidencia`.
+
+```bash
+docker start wsmbackend-identity-service-1
+```
+
+Esperar a que el contenedor vuelva a estar `healthy` y lanzar `Monitor` de nuevo. La issue se cierra automáticamente con un comentario. Al lanzar `Métricas DORA`, `tiempo_recuperacion_horas` deja de ser `sin datos`.
+
+## 6. Comprobación manual del entorno
+
+```bash
+docker ps --filter label=com.docker.compose.project=wsmbackend \
+  --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
+
+for r in health health/booking health/space health/identity health/audit; do
+  curl -fsS "http://localhost:5000/${r}" >/dev/null && echo "OK ${r}"
+done
+```
+
+Petición autenticada (definir `KEYCLOAK_PASSWORD` en la terminal, nunca en el repositorio):
+
+```bash
+TOKEN=$(curl -fsS \
+  http://localhost:8081/realms/alpha-bank-realm/protocol/openid-connect/token \
+  --data-urlencode grant_type=password \
+  --data-urlencode client_id=workspace-manager-api \
+  --data-urlencode username=admin@alphabank.gr \
+  --data-urlencode "password=${KEYCLOAK_PASSWORD}" \
+  | python3 -c 'import json,sys; print(json.load(sys.stdin)["access_token"])')
+
+curl -fsS -H "Authorization: Bearer ${TOKEN}" \
+  http://localhost:5000/api/buildings
+```
+
+## 7. Seguridad y cadena de suministro
+
+- `secretos.yml`: Gitleaks sobre el diff.
+- `sast.yml`: CodeQL para C# y Python.
+- `calidad.yml`: `dotnet format` y SonarCloud con Quality Gate y cobertura OpenCover.
+- `sbom.yml`: SBOM CycloneDX de la solución como artefacto.
+- `dependencias.yml`: Dependency Review bloquea vulnerabilidades altas o críticas en PRs.
+- `.github/dependabot.yml`: actualizaciones semanales agrupadas de NuGet, GitHub Actions y Docker.
+- Contenedores de servicios y Keycloak ejecutados como usuario no root.
+
+## 8. Checklist de la entrega
+
+| Requisito | Evidencia |
+|---|---|
+| Integración continua selectiva | `ci.yml`, `ci/detector_cambios.py` y jobs por servicio |
+| Pruebas unitarias e integración | Workflows con artefactos `.trx` y ejecución en verde |
+| Secretos y SAST | `secretos.yml`, `sast.yml`, CodeQL |
+| Calidad y cobertura | `calidad.yml`, SonarCloud Quality Gate en verde |
+| SBOM y dependencias | `sbom.yml`, `dependencias.yml`, `.github/dependabot.yml` |
+| Despliegue en production | Run `51333762878`, Docker Compose y smoke test autenticado |
+| Monitorización | `monitor.yml` con issues automáticas |
+| Métricas DORA | `dora.yml`, artefacto `metricas-dora` |
+| Evidencia de recursos | Tablas de memoria y Docker stats de este documento |

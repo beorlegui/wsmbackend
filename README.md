@@ -2,6 +2,18 @@
 
 Backend de WorkSpaceManager en .NET 8 con integración continua y pruebas automáticas en GitHub Actions.
 
+[![CI](https://github.com/beorlegui/wsmbackend/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/beorlegui/wsmbackend/actions/workflows/ci.yml)
+[![Pruebas unitarias](https://github.com/beorlegui/wsmbackend/actions/workflows/pruebas-unitarias.yml/badge.svg?branch=main)](https://github.com/beorlegui/wsmbackend/actions/workflows/pruebas-unitarias.yml)
+[![Pruebas de integración](https://github.com/beorlegui/wsmbackend/actions/workflows/pruebas-integracion.yml/badge.svg?branch=main)](https://github.com/beorlegui/wsmbackend/actions/workflows/pruebas-integracion.yml)
+[![Calidad](https://github.com/beorlegui/wsmbackend/actions/workflows/calidad.yml/badge.svg?branch=main)](https://github.com/beorlegui/wsmbackend/actions/workflows/calidad.yml)
+[![SAST](https://github.com/beorlegui/wsmbackend/actions/workflows/sast.yml/badge.svg?branch=main)](https://github.com/beorlegui/wsmbackend/actions/workflows/sast.yml)
+[![Secretos](https://github.com/beorlegui/wsmbackend/actions/workflows/secretos.yml/badge.svg?branch=main)](https://github.com/beorlegui/wsmbackend/actions/workflows/secretos.yml)
+[![Entrega](https://github.com/beorlegui/wsmbackend/actions/workflows/despliegue.yml/badge.svg?branch=main)](https://github.com/beorlegui/wsmbackend/actions/workflows/despliegue.yml)
+[![SBOM](https://github.com/beorlegui/wsmbackend/actions/workflows/sbom.yml/badge.svg?branch=main)](https://github.com/beorlegui/wsmbackend/actions/workflows/sbom.yml)
+[![Monitor](https://github.com/beorlegui/wsmbackend/actions/workflows/monitor.yml/badge.svg?branch=main)](https://github.com/beorlegui/wsmbackend/actions/workflows/monitor.yml)
+[![Métricas DORA](https://github.com/beorlegui/wsmbackend/actions/workflows/dora.yml/badge.svg?branch=main)](https://github.com/beorlegui/wsmbackend/actions/workflows/dora.yml)
+[![Revisión de dependencias](https://github.com/beorlegui/wsmbackend/actions/workflows/dependencias.yml/badge.svg?branch=main)](https://github.com/beorlegui/wsmbackend/actions/workflows/dependencias.yml)
+
 ## Estructura
 
 - `WorkSpaceManager_FullStack/src/Services/`: microservicios ApiGateway, Audit, BookingService, Identity y SpaceManagementService.
@@ -9,9 +21,62 @@ Backend de WorkSpaceManager en .NET 8 con integración continua y pruebas autom�
 - `pruebas/WorkSpaceManager.PruebasUnitarias/`: pruebas unitarias de las respuestas de la API, la paginación y el servicio de JWT.
 - `pruebas/WorkSpaceManager.PruebasIntegracion/`: pruebas de integración de la API de reservas.
 - `pruebas/WorkSpaceManager.PruebasIntegracionEspacios/`: pruebas de integración de la API de edificios y plantas.
-- `ci/`: detector de cambios que calcula qué proyectos .NET se tienen que compilar.
-- `.github/workflows/`: workflows de integración continua y de pruebas.
+- `ci/`: detector de cambios que calcula qué proyectos .NET se tienen que compilar, métricas DORA y monitorización.
+- `.github/workflows/`: workflows de integración continua, seguridad, despliegue y monitorización.
+- `.github/dependabot.yml`: actualizaciones semanales agrupadas de NuGet, GitHub Actions y Docker.
+- `docs/entrega.md`: evidencias y guion de demostración de la entrega.
 - `WorkSpaceManager.sln`: solución con todos los proyectos.
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+    Cliente([Cliente HTTP]) -->|localhost:5000| GW[api-gateway<br/>Ocelot :80]
+    GW --> ID[identity-service :80]
+    GW --> AU[audit-service :80]
+    GW --> BO[booking-service :80]
+    GW --> SP[space-service :80]
+    ID --> SQL[(SQL Server :1433)]
+    AU --> SQL
+    BO --> SQL
+    SP --> SQL
+    GW -. valida JWT .-> KC[Keycloak :8080]
+    ID -. emite JWT .-> KC
+    BO -. valida JWT .-> KC
+    SP -. valida JWT .-> KC
+    KC -.->|127.0.0.1:8081| Admin([Consola de Keycloak])
+```
+
+Todos los servicios se ejecutan como usuario no root en contenedores separados y exponen `GET /health`, que Docker Compose usa para esperar a que el sistema completo esté sano antes de dar el despliegue por bueno.
+
+## Flujo de CI/CD
+
+```mermaid
+flowchart TD
+    PR[Pull request] --> CI[CI selectiva<br/>detector de cambios]
+    PR --> TU[Pruebas unitarias]
+    PR --> TI[Pruebas de integración]
+    PR --> SAST[CodeQL]
+    PR --> SEC[Revisión de secretos]
+    PR --> CAL[Calidad<br/>SonarCloud + clean code]
+    PR --> DEP[Revisión de dependencias]
+    PR --> CH[Code churn]
+    CI --> MERGE[Merge a main]
+    TU --> MERGE
+    TI --> MERGE
+    SAST --> MERGE
+    SEC --> MERGE
+    CAL --> MERGE
+    DEP --> MERGE
+    MERGE --> ENT[Entrega]
+    PR --> SBOM[SBOM CycloneDX]
+    MERGE --> SBOM
+    ENT --> PROD[Despliegue production<br/>Docker Compose + smoke test]
+    PROD --> DORA[Métricas DORA]
+    PROD --> MON[Monitor cada 15 min]
+    MON --> INC[Issue de incidencia]
+    INC --> DORA
+```
 
 ## Integración continua
 
@@ -22,7 +87,16 @@ Los proyectos de prueba no entran en ese cálculo porque tienen workflows propio
 - `pruebas-unitarias.yml`: ejecuta las pruebas unitarias y publica el fichero `.trx` como artefacto.
 - `pruebas-integracion.yml`: ejecuta las pruebas de integración y publica el fichero `.trx` como artefacto.
 
-Además hay workflows de secretos (`secretos.yml`), SAST (`sast.yml`), calidad (`calidad.yml`), SBOM (`sbom.yml`) y code churn (`churn.yml`).
+Además hay workflows de secretos (`secretos.yml`), SAST (`sast.yml`), calidad (`calidad.yml`), SBOM (`sbom.yml`), revisión de dependencias (`dependencias.yml`) y code churn (`churn.yml`).
+
+## Seguridad y cadena de suministro
+
+- `secretos.yml` revisa el diff con Gitleaks.
+- `sast.yml` ejecuta CodeQL para C# y Python.
+- `dependencias.yml` usa Dependency Review y bloquea pull requests que introduzcan vulnerabilidades de severidad alta o crítica.
+- `.github/dependabot.yml` agrupa actualizaciones semanales de NuGet, GitHub Actions y Docker; los PR resultantes pasan por toda la batería de CI antes de poder mergearse.
+- `sbom.yml` genera un SBOM CycloneDX de la solución y lo publica como artefacto.
+- `calidad.yml` ejecuta `dotnet format` y SonarCloud con Quality Gate y cobertura OpenCover.
 
 ## Despliegue
 
@@ -38,7 +112,9 @@ Todos los workflows se ejecutan en el runner self-hosted del contenedor, con la 
 
 `monitor.yml` comprueba los servicios cada 15 minutos y abre o cierra una issue con la etiqueta `incidencia`. `dora.yml` calcula las cuatro métricas a partir de los despliegues a `production` y de esas issues.
 
+## Documentación de la entrega
 
+En [`docs/entrega.md`](docs/entrega.md) están las evidencias de la práctica: PRs realizados, run de despliegue correcto, mediciones de memoria, métricas DORA, guion de demostración y checklist de requisitos.
 
 ## Pruebas
 
