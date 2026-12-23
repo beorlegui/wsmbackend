@@ -92,7 +92,7 @@ Además hay workflows de secretos (`secretos.yml`), SAST (`sast.yml`), calidad (
 ## Seguridad y cadena de suministro
 
 - `secretos.yml` revisa el diff con Gitleaks.
-- `sast.yml` ejecuta CodeQL para C# y Python.
+- `sast.yml` ejecuta CodeQL para C# y Python. Se omite en PRs de Dependabot porque su token es de solo lectura y no puede publicar resultados SARIF; al mergear en `main` vuelve a ejecutarse con permisos completos.
 - `dependencias.yml` usa Dependency Review y bloquea pull requests que introduzcan vulnerabilidades de severidad alta o crítica.
 - `.github/dependabot.yml` agrupa actualizaciones semanales de NuGet, GitHub Actions y Docker; los PR resultantes pasan por toda la batería de CI antes de poder mergearse. Las versiones mayores se ignoran para evitar saltos automáticos incompatibles.
 - `sbom.yml` genera un SBOM CycloneDX de la solución y lo publica como artefacto.
