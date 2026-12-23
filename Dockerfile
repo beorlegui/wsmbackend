@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS ejecucion
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS ejecucion
 ARG SERVICIO
 ARG ENSAMBLADO
 ARG VERSION=local
