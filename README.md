@@ -105,6 +105,8 @@ Además hay workflows de secretos (`secretos.yml`), SAST (`sast.yml`), calidad (
 
 `despliegue.yml` se ejecuta en cada push a `main` que cambia código o configuración y en cada etiqueta `v*`. Solo despliega si pasan la compilación, las pruebas unitarias y de integración, la revisión de secretos y el análisis SAST. Levanta con Docker Compose SQL Server, Keycloak y los cinco servicios, y comprueba las rutas `/health` y una petición autenticada.
 
+Si el despliegue termina bien, las imágenes de los cinco servicios se suben a GitHub Packages (`ghcr.io/beorlegui/wsmbackend`) con la misma versión.
+
 Necesita los secretos `SQLSERVER_PASSWORD`, `JWT_SECRET` y `KEYCLOAK_PASSWORD` en el entorno `production` o en el repositorio.
 
 ## Runner
