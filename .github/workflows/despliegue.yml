@@ -72,7 +72,7 @@ jobs:
 
       - name: Construir imagenes y desplegar
         env:
-          VERSION: ${{ steps.version.outputs.valor }}
+          IMAGEN_VERSION: ${{ steps.version.outputs.valor }}
           SQLSERVER_PASSWORD: ${{ secrets.SQLSERVER_PASSWORD }}
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
           KEYCLOAK_PASSWORD: ${{ secrets.KEYCLOAK_PASSWORD }}
