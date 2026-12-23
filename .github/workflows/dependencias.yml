@@ -18,7 +18,7 @@ jobs:
     runs-on: [self-hosted, linux, gpi-container]
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Revisar vulnerabilidades de las dependencias nuevas
         uses: actions/dependency-review-action@v5
