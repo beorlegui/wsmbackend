@@ -24,8 +24,8 @@ def mediana(valores):
 
 
 def fechas_commits(anterior, sha):
-    rango = [f"{anterior}..{sha}"] if anterior else ["-1", sha]
-    salida = subprocess.run(["git", "log", "--format=%cI", *rango],
+    rango = f"{anterior}..{sha}" if anterior else sha
+    salida = subprocess.run(["git", "log", "--format=%cI", rango],
                             capture_output=True, text=True, check=True).stdout
     return [fecha(linea) for linea in salida.split()]
 
