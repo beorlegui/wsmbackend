@@ -3,8 +3,18 @@ name: Pruebas de integración
 on:
   push:
     branches: [main]
+    paths:
+      - 'WorkSpaceManager_FullStack/**'
+      - 'pruebas/WorkSpaceManager.PruebasIntegracion/**'
+      - 'WorkSpaceManager.sln'
+      - '.github/workflows/pruebas-integracion.yml'
   pull_request:
     branches: [main]
+    paths:
+      - 'WorkSpaceManager_FullStack/**'
+      - 'pruebas/WorkSpaceManager.PruebasIntegracion/**'
+      - 'WorkSpaceManager.sln'
+      - '.github/workflows/pruebas-integracion.yml'
   workflow_dispatch:
 
 concurrency:

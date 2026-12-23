@@ -3,8 +3,18 @@ name: Calidad
 on:
   push:
     branches: [main]
+    paths:
+      - 'WorkSpaceManager_FullStack/**'
+      - 'pruebas/**'
+      - 'WorkSpaceManager.sln'
+      - '.github/workflows/calidad.yml'
   pull_request:
     branches: [main]
+    paths:
+      - 'WorkSpaceManager_FullStack/**'
+      - 'pruebas/**'
+      - 'WorkSpaceManager.sln'
+      - '.github/workflows/calidad.yml'
   workflow_dispatch:
 
 concurrency:

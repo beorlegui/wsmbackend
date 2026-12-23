@@ -3,8 +3,18 @@ name: SAST
 on:
   push:
     branches: [main]
+    paths:
+      - 'WorkSpaceManager_FullStack/**'
+      - 'pruebas/**'
+      - 'ci/**'
+      - '.github/workflows/sast.yml'
   pull_request:
     branches: [main]
+    paths:
+      - 'WorkSpaceManager_FullStack/**'
+      - 'pruebas/**'
+      - 'ci/**'
+      - '.github/workflows/sast.yml'
   workflow_dispatch:
 
 concurrency:
@@ -32,7 +42,9 @@ jobs:
         with:
           languages: ${{ matrix.lenguaje }}
           build-mode: none
-          queries: security-and-quality
+          # Solo seguridad: la calidad (clean code) se analiza en calidad.yml con SonarCloud.
+          # security-and-quality añadía consultas de mantenibilidad y era mucho más lento.
+          queries: security-extended
 
       - uses: github/codeql-action/analyze@v4
         with:

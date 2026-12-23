@@ -3,8 +3,26 @@ name: CI
 on:
   push:
     branches: [main]
+    paths:
+      - 'WorkSpaceManager_FullStack/**'
+      - 'WorkSpaceManager.sln'
+      - 'ci/**'
+      - 'Dockerfile'
+      - 'compose.yml'
+      - 'scripts/desplegar.sh'
+      - '.github/workflows/ci.yml'
+      - '.github/workflows/despliegue.yml'
   pull_request:
     branches: [main]
+    paths:
+      - 'WorkSpaceManager_FullStack/**'
+      - 'WorkSpaceManager.sln'
+      - 'ci/**'
+      - 'Dockerfile'
+      - 'compose.yml'
+      - 'scripts/desplegar.sh'
+      - '.github/workflows/ci.yml'
+      - '.github/workflows/despliegue.yml'
   workflow_dispatch:
     inputs:
       force_all:
