@@ -22,7 +22,8 @@ Este repositorio contiene el backend. La web está en [wsmweb](https://github.co
 - `WorkSpaceManager_FullStack/src/Shared/`: librerías compartidas Common, DTOs y Models.
 - `pruebas/WorkSpaceManager.PruebasUnitarias/`: pruebas unitarias de las respuestas de la API, la paginación y el servicio de JWT.
 - `pruebas/WorkSpaceManager.PruebasIntegracion/`: pruebas de integración de la API de reservas.
-- `pruebas/WorkSpaceManager.PruebasIntegracionEspacios/`: pruebas de integración de la API de edificios y plantas.
+- `pruebas/WorkSpaceManager.PruebasIntegracionEspacios/`: pruebas de integración de la API de edificios, plantas, mesas y salas.
+- `pruebas/WorkSpaceManager.PruebasIntegracionIdentidad/`: pruebas de integración de usuarios, roles, grupos y auditoría.
 - `ci/`: detector de cambios que calcula qué proyectos .NET se tienen que compilar, métricas DORA y monitorización.
 - `.github/workflows/`: workflows de integración continua, seguridad, despliegue y monitorización.
 - `.github/dependabot.yml`: actualizaciones semanales agrupadas de NuGet, GitHub Actions y Docker.
@@ -131,6 +132,7 @@ python3 ci/test_detector_cambios.py -v
 dotnet test pruebas/WorkSpaceManager.PruebasUnitarias/WorkSpaceManager.PruebasUnitarias.csproj
 dotnet test pruebas/WorkSpaceManager.PruebasIntegracion/WorkSpaceManager.PruebasIntegracion.csproj
 dotnet test pruebas/WorkSpaceManager.PruebasIntegracionEspacios/WorkSpaceManager.PruebasIntegracionEspacios.csproj
+dotnet test pruebas/WorkSpaceManager.PruebasIntegracionIdentidad/WorkSpaceManager.PruebasIntegracionIdentidad.csproj
 ```
 
 Para ver qué proyectos compilaría un diff concreto:
