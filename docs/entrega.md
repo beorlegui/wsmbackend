@@ -25,6 +25,10 @@ El último despliegue verificado está en verde y los siete contenedores están 
 | #2 | `fix/version-despliegue` | Corrige la colisión de la variable `VERSION` con MSBuild: se usa `IMAGEN_VERSION` para publicar y `VERSION` solo se exporta para Docker Compose. Checks en verde. |
 | #3 | `fix/gateway-health` | Elimina `Urls: http://0.0.0.0:5000` de `ApiGateway/appsettings.json` para que el contenedor escuche en el puerto 80, y atiende `GET /health` antes de Ocelot para evitar el 404. Checks en verde. |
 | #4 | `entrega/dependabot-y-documentacion` | Añade Dependabot, `dependencias.yml` con Dependency Review, badges y diagramas Mermaid en el README y este documento de evidencias. Checks en verde tras habilitar Dependency Graph y Dependabot alerts. |
+| #10 | `chore/dependabot-sin-mayores` | Dependabot solo propone versiones menores y parches. |
+| #16, #17 y #18 | `fix/sonar-dependabot`, `fix/codeql-dependabot`, `fix/dependabot-pr-user` | Omite SonarCloud y CodeQL en los PRs de Dependabot, que no tienen secretos ni permisos de escritura. |
+| #19 | `fix/lead-time` | Corrige el lead time del primer despliegue, que solo contaba el commit del merge. |
+| #20 | `feat/serilog-reservas` | Prueba de integración: añade la dependencia Serilog.AspNetCore a BookingService. Solo se compila ese servicio. |
 
 ## 3. Evidencia del despliegue
 
@@ -43,6 +47,8 @@ Problemas reales detectados y corregidos durante la puesta en marcha:
 2. Un `VERSION` con formato de hash de git rompía `dotnet publish` al interpretarlo MSBuild.
 3. El disco de 20G de la VM se llenó durante el primer despliegue; se limpiaron contenedores/imágenes de prácticas anteriores y cachés del runner.
 4. El gateway escuchaba en el puerto 5000 en lugar de 80 y Ocelot interceptaba `/health`.
+
+Despliegue de la prueba de integración (PR #20): [Entrega 51421252389](https://github.com/beorlegui/wsmbackend/actions/runs/51421252389). Solo se compiló BookingService.
 
 ## 4. Memoria y disco en la VM
 
@@ -69,23 +75,23 @@ Los contenedores suman aproximadamente **2,85GiB**. El disco de la VM es de 20G;
 
 ## 5. Métricas DORA y monitorización
 
-Workflow DORA: [run 51336692958](https://github.com/beorlegui/wsmbackend/actions/runs/51336692958), terminado en `success` y con el artefacto `metricas-dora`.
+Workflow DORA: [run 51425685714](https://github.com/beorlegui/wsmbackend/actions/runs/51425685714), con el artefacto `metricas-dora`.
 
 Valores calculados a los 30 días (23/12/2026):
 
 | Métrica | Valor |
 |---|---:|
-| Despliegues | 11 (1 correcto) |
-| Frecuencia de despliegue | 0,23 correctos/semana |
-| Tiempo desde el primer commit hasta producción (mediana) | 0,26 h |
-| Tasa de fallos de los cambios | 90,9 % |
-| Tiempo de recuperación (mediana) | sin datos |
+| Despliegues | 15 (5 correctos) |
+| Frecuencia de despliegue | 1,17 correctos/semana |
+| Tiempo desde el primer commit hasta producción (mediana) | 1,51 h |
+| Tasa de fallos de los cambios | 73,3 % |
+| Tiempo de recuperación (mediana) | 0,05 h |
 
-La tasa de fallos refleja el proceso real de puesta en marcha: los primeros despliegues fallaron por secreto ausente, versión inválida, disco lleno y healthcheck del gateway. Cada fallo quedó registrado y corregido en un PR posterior.
+De los 11 despliegues que cuentan como fallidos, 10 son de la puesta en marcha (por ejemplo, secreto ausente, versión inválida, disco lleno y healthcheck del gateway) y el otro es el último, por la incidencia provocada para la prueba.
 
 ### Demostración del ciclo de incidencia
 
-`monitor.yml` comprueba cada 15 minutos las rutas de salud y abre o cierra una issue con etiqueta `incidencia`. Para demostrar el ciclo completo y generar un valor de MTTR:
+`monitor.yml` comprueba cada 15 minutos las rutas de salud y abre o cierra una issue con etiqueta `incidencia`. GitHub no garantiza esa frecuencia: el 23/12 solo lanzó una ejecución programada. Para demostrar el ciclo completo y generar un valor de MTTR:
 
 ```bash
 docker stop wsmbackend-identity-service-1
@@ -97,7 +103,9 @@ Lanzar `Monitor` desde GitHub Actions (o con `gh workflow run monitor.yml -R beo
 docker start wsmbackend-identity-service-1
 ```
 
-Esperar a que el contenedor vuelva a estar `healthy` y lanzar `Monitor` de nuevo. La issue se cierra automáticamente con un comentario. Al lanzar `Métricas DORA`, `tiempo_recuperacion_horas` deja de ser `sin datos`.
+Esperar a que el contenedor vuelva a estar `healthy` y lanzar `Monitor` de nuevo. La issue se cierra automáticamente con un comentario. Al lanzar `Métricas DORA` se actualiza `tiempo_recuperacion_horas`.
+
+Resultado de la prueba: la [incidencia #21](https://github.com/beorlegui/wsmbackend/issues/21) se abrió a las 20:58:40 y se cerró a las 21:01:24, 2 minutos y 44 segundos después.
 
 ## 6. Comprobación manual del entorno
 
@@ -145,7 +153,7 @@ curl -fsS -H "Authorization: Bearer ${TOKEN}" \
 | Secretos y SAST | `secretos.yml`, `sast.yml`, CodeQL |
 | Calidad y cobertura | `calidad.yml`, SonarCloud Quality Gate en verde |
 | SBOM y dependencias | `sbom.yml`, `dependencias.yml`, `.github/dependabot.yml` |
-| Despliegue en production | Run `51333762878`, Docker Compose y smoke test autenticado |
+| Despliegue en production | Runs `51333762878` y `51421252389`, Docker Compose y smoke test autenticado |
 | Monitorización | `monitor.yml` con issues automáticas |
 | Métricas DORA | `dora.yml`, artefacto `metricas-dora` |
 | Evidencia de recursos | Tablas de memoria y Docker stats de este documento |
