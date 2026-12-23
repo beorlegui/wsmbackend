@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 
+import base64
 import json
 import os
 import sys
 import time
+import urllib.parse
 import urllib.request
 
 ETIQUETA = "incidencia"
@@ -57,6 +59,42 @@ def gestionar(fallos, llamar=api):
     return "sin cambios"
 
 
+def jira(metodo, ruta, datos=None):
+    clave = f"{os.environ['JIRA_EMAIL']}:{os.environ['JIRA_TOKEN']}".encode()
+    peticion = urllib.request.Request(
+        f"{os.environ['JIRA_URL'].rstrip('/')}/rest/api/{ruta}",
+        method=metodo,
+        data=json.dumps(datos).encode() if datos is not None else None,
+        headers={"Authorization": "Basic " + base64.b64encode(clave).decode(),
+                 "Accept": "application/json",
+                 "Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(peticion, timeout=20) as r:
+        cuerpo = r.read()
+        return json.loads(cuerpo) if cuerpo else None
+
+
+def gestionar_jira(fallos, proyecto, llamar=jira):
+    consulta = urllib.parse.quote(f'project = "{proyecto}" AND labels = {ETIQUETA} AND statusCategory != Done')
+    abiertos = llamar("GET", f"3/search/jql?jql={consulta}&fields=summary")["issues"]
+    abiertos = [t["key"] for t in abiertos if t["fields"]["summary"] == TITULO]
+    if fallos and not abiertos:
+        tipos = llamar("GET", f"3/project/{proyecto}")["issueTypes"]
+        tipo = next(t["id"] for t in tipos if t.get("hierarchyLevel", 0) == 0 and not t["subtask"])
+        ticket = llamar("POST", "2/issue", {"fields": {
+            "project": {"key": proyecto}, "summary": TITULO, "labels": [ETIQUETA],
+            "issuetype": {"id": tipo}, "description": "Rutas que fallan: " + ", ".join(fallos)}})
+        return f"{ticket['key']} abierto"
+    if not fallos and abiertos:
+        for clave in abiertos:
+            pasos = llamar("GET", f"3/issue/{clave}/transitions")["transitions"]
+            paso = next(p["id"] for p in pasos if p["to"]["statusCategory"]["key"] == "done")
+            llamar("POST", f"2/issue/{clave}/comment", {"body": "El servicio vuelve a responder."})
+            llamar("POST", f"3/issue/{clave}/transitions", {"transition": {"id": paso}})
+        return ", ".join(abiertos) + " cerrado"
+    return "sin cambios"
+
+
 def desplegando(llamar=api):
     ultimos = llamar("GET", "deployments?environment=production&per_page=1")
     if not ultimos:
@@ -72,6 +110,11 @@ def main():
     fallos = comprobar(os.environ.get("URL_BASE", "http://localhost:5000"))
     print("Rutas que fallan:", ", ".join(fallos) or "ninguna")
     print("Incidencia:", gestionar(fallos))
+    if os.environ.get("JIRA_URL"):
+        try:
+            print("Jira:", gestionar_jira(fallos, os.environ["JIRA_PROYECTO"]))
+        except OSError as error:
+            print(f"::warning::No se ha podido actualizar Jira: {error}")
 
 
 if __name__ == "__main__":

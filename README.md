@@ -110,7 +110,7 @@ Todos los workflows se ejecutan en el runner self-hosted del contenedor, con la 
 
 ## Métricas DORA
 
-`monitor.yml` comprueba los servicios cada 15 minutos y abre o cierra una issue con la etiqueta `incidencia`. `dora.yml` calcula las cuatro métricas a partir de los despliegues a `production` y de esas issues.
+`monitor.yml` comprueba los servicios cada 15 minutos y abre o cierra una issue con la etiqueta `incidencia`. También abre y cierra un ticket en Jira si están configuradas las variables `JIRA_URL` y `JIRA_PROYECTO` y los secretos `JIRA_EMAIL` y `JIRA_TOKEN`. `dora.yml` calcula las cuatro métricas a partir de los despliegues a `production` y de esas issues.
 
 ## Documentación de la entrega
 

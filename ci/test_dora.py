@@ -67,6 +67,36 @@ class PruebasMonitor(unittest.TestCase):
         abierta = [{"number": 1, "title": monitor.TITULO}]
         self.assertEqual(self.ejecutar([], abierta), ("cerrada", ["GET", "POST", "PATCH"]))
 
+    def ejecutar_jira(self, fallos, abiertos):
+        llamadas = []
+
+        def falsa(metodo, ruta, datos=None):
+            llamadas.append((metodo, ruta.split("?")[0], datos))
+            if "search" in ruta:
+                return {"issues": abiertos}
+            if "project" in ruta:
+                return {"issueTypes": [{"id": "1", "subtask": True, "hierarchyLevel": -1},
+                                       {"id": "2", "subtask": False, "hierarchyLevel": 0}]}
+            if metodo == "GET":
+                return {"transitions": [{"id": "11", "to": {"statusCategory": {"key": "new"}}},
+                                        {"id": "31", "to": {"statusCategory": {"key": "done"}}}]}
+            return {"key": "WSM-1"}
+
+        return monitor.gestionar_jira(fallos, "WSM", falsa), llamadas
+
+    def test_jira_abre_un_solo_ticket(self):
+        resultado, llamadas = self.ejecutar_jira(["health"], [])
+        self.assertEqual(resultado, "WSM-1 abierto")
+        self.assertEqual(llamadas[-1][2]["fields"]["issuetype"], {"id": "2"})
+        abierto = [{"key": "WSM-1", "fields": {"summary": monitor.TITULO}}]
+        self.assertEqual(self.ejecutar_jira(["health"], abierto)[0], "sin cambios")
+
+    def test_jira_cierra_al_recuperarse(self):
+        abierto = [{"key": "WSM-1", "fields": {"summary": monitor.TITULO}}]
+        resultado, llamadas = self.ejecutar_jira([], abierto)
+        self.assertEqual(resultado, "WSM-1 cerrado")
+        self.assertEqual(llamadas[-1][2], {"transition": {"id": "31"}})
+
     def test_detecta_un_despliegue_en_curso(self):
         def con_estado(estado):
             return lambda metodo, ruta: [{"id": 1}] if "environment" in ruta else [{"state": estado}]

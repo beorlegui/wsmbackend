@@ -24,4 +24,8 @@ jobs:
       - name: Comprobar y gestionar la incidencia
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          JIRA_URL: ${{ vars.JIRA_URL }}
+          JIRA_PROYECTO: ${{ vars.JIRA_PROYECTO }}
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+          JIRA_TOKEN: ${{ secrets.JIRA_TOKEN }}
         run: python3 ci/monitor.py
