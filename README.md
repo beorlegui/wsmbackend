@@ -16,6 +16,8 @@ Backend de WorkSpaceManager en .NET 8 con integración continua y pruebas autom�
 
 ## Estructura
 
+Este repositorio contiene el backend. La web está en [wsmweb](https://github.com/beorlegui/wsmweb) y la app móvil en [wsmmovil](https://github.com/beorlegui/wsmmovil).
+
 - `WorkSpaceManager_FullStack/src/Services/`: microservicios ApiGateway, Audit, BookingService, Identity y SpaceManagementService.
 - `WorkSpaceManager_FullStack/src/Shared/`: librerías compartidas Common, DTOs y Models.
 - `pruebas/WorkSpaceManager.PruebasUnitarias/`: pruebas unitarias de las respuestas de la API, la paginación y el servicio de JWT.

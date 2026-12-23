@@ -1,6 +1,7 @@
 # Entrega GPI II — Evidencias de CI/CD, seguridad y operación
 
 Repositorio: [beorlegui/wsmbackend](https://github.com/beorlegui/wsmbackend)  
+Otros entregables: [wsmweb](https://github.com/beorlegui/wsmweb) y [wsmmovil](https://github.com/beorlegui/wsmmovil), cada uno con su propio pipeline  
 Fecha de las evidencias: 23/12/2026
 
 ## 1. Resumen
@@ -11,7 +12,7 @@ El proyecto tiene un pipeline completo en GitHub Actions sobre un runner self-ho
 - Pruebas unitarias y de integración con artefactos `.trx`.
 - Seguridad: revisión de secretos, SAST con CodeQL, SonarCloud, SBOM y Dependency Review.
 - Despliegue en `production` con Docker Compose, healthchecks y smoke test autenticado contra Keycloak.
-- Monitorización periódica con apertura/cierre automático de incidencias.
+- Monitorización periódica con apertura/cierre automático de incidencias en GitHub y Jira.
 - Cálculo automático de las cuatro métricas DORA.
 - Actualizaciones de dependencias con Dependabot.
 
@@ -29,6 +30,7 @@ El último despliegue verificado está en verde y los siete contenedores están 
 | #16, #17 y #18 | `fix/sonar-dependabot`, `fix/codeql-dependabot`, `fix/dependabot-pr-user` | Omite SonarCloud y CodeQL en los PRs de Dependabot, que no tienen secretos ni permisos de escritura. |
 | #19 | `fix/lead-time` | Corrige el lead time del primer despliegue, que solo contaba el commit del merge. |
 | #20 | `feat/serilog-reservas` | Prueba de integración: añade la dependencia Serilog.AspNetCore a BookingService. Solo se compila ese servicio. |
+| #23 | `feat/jira` | El monitor abre y cierra también un ticket en Jira. |
 
 ## 3. Evidencia del despliegue
 
@@ -49,6 +51,8 @@ Problemas reales detectados y corregidos durante la puesta en marcha:
 4. El gateway escuchaba en el puerto 5000 en lugar de 80 y Ocelot interceptaba `/health`.
 
 Despliegue de la prueba de integración (PR #20): [Entrega 51421252389](https://github.com/beorlegui/wsmbackend/actions/runs/51421252389). Solo se compiló BookingService.
+
+Último despliegue (PR #23): [Entrega 51430411204](https://github.com/beorlegui/wsmbackend/actions/runs/51430411204).
 
 ## 4. Memoria y disco en la VM
 
@@ -75,23 +79,23 @@ Los contenedores suman aproximadamente **2,85GiB**. El disco de la VM es de 20G;
 
 ## 5. Métricas DORA y monitorización
 
-Workflow DORA: [run 51425685714](https://github.com/beorlegui/wsmbackend/actions/runs/51425685714), con el artefacto `metricas-dora`.
+Workflow DORA: [run 51442513316](https://github.com/beorlegui/wsmbackend/actions/runs/51442513316), con el artefacto `metricas-dora`.
 
 Valores calculados a los 30 días (23/12/2026):
 
 | Métrica | Valor |
 |---|---:|
-| Despliegues | 15 (5 correctos) |
-| Frecuencia de despliegue | 1,17 correctos/semana |
-| Tiempo desde el primer commit hasta producción (mediana) | 1,51 h |
-| Tasa de fallos de los cambios | 73,3 % |
-| Tiempo de recuperación (mediana) | 0,05 h |
+| Despliegues | 16 (6 correctos) |
+| Frecuencia de despliegue | 1,4 correctos/semana |
+| Tiempo desde el primer commit hasta producción (mediana) | 1,39 h |
+| Tasa de fallos de los cambios | 75 % |
+| Tiempo de recuperación (mediana) | 0,06 h |
 
-De los 11 despliegues que cuentan como fallidos, 10 son de la puesta en marcha (por ejemplo, secreto ausente, versión inválida, disco lleno y healthcheck del gateway) y el otro es el último, por la incidencia provocada para la prueba.
+De los 12 despliegues que cuentan como fallidos, 10 son de la puesta en marcha (por ejemplo, secreto ausente, versión inválida, disco lleno y healthcheck del gateway) y los otros dos terminaron bien, pero cuentan por las incidencias provocadas en las pruebas.
 
 ### Demostración del ciclo de incidencia
 
-`monitor.yml` comprueba cada 15 minutos las rutas de salud y abre o cierra una issue con etiqueta `incidencia`. GitHub no garantiza esa frecuencia: el 23/12 solo lanzó una ejecución programada. Para demostrar el ciclo completo y generar un valor de MTTR:
+`monitor.yml` comprueba cada 15 minutos las rutas de salud y abre o cierra una issue con etiqueta `incidencia`, y también un ticket en Jira. GitHub no garantiza esa frecuencia: el 23/12 solo lanzó una ejecución programada. Para demostrar el ciclo completo y generar un valor de MTTR:
 
 ```bash
 docker stop wsmbackend-identity-service-1
@@ -106,6 +110,8 @@ docker start wsmbackend-identity-service-1
 Esperar a que el contenedor vuelva a estar `healthy` y lanzar `Monitor` de nuevo. La issue se cierra automáticamente con un comentario. Al lanzar `Métricas DORA` se actualiza `tiempo_recuperacion_horas`.
 
 Resultado de la prueba: la [incidencia #21](https://github.com/beorlegui/wsmbackend/issues/21) se abrió a las 20:58:40 y se cerró a las 21:01:24, 2 minutos y 44 segundos después.
+
+Con Jira conectado se repitió la prueba: la [incidencia #24](https://github.com/beorlegui/wsmbackend/issues/24) y el ticket KAN-4 se abrieron y se cerraron solos. La incidencia estuvo abierta de 22:25:19 a 22:29:16, 3 minutos y 57 segundos.
 
 ## 6. Comprobación manual del entorno
 
@@ -153,7 +159,7 @@ curl -fsS -H "Authorization: Bearer ${TOKEN}" \
 | Secretos y SAST | `secretos.yml`, `sast.yml`, CodeQL |
 | Calidad y cobertura | `calidad.yml`, SonarCloud Quality Gate en verde |
 | SBOM y dependencias | `sbom.yml`, `dependencias.yml`, `.github/dependabot.yml` |
-| Despliegue en production | Runs `51333762878` y `51421252389`, Docker Compose y smoke test autenticado |
-| Monitorización | `monitor.yml` con issues automáticas |
+| Despliegue en production | Runs `51333762878`, `51421252389` y `51430411204`, Docker Compose y smoke test autenticado |
+| Monitorización | `monitor.yml` con issues automáticas y tickets en Jira |
 | Métricas DORA | `dora.yml`, artefacto `metricas-dora` |
 | Evidencia de recursos | Tablas de memoria y Docker stats de este documento |
