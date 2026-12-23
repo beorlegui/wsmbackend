@@ -4,6 +4,7 @@ import os
 import sys
 import unittest
 from datetime import datetime, timedelta, timezone
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import calcular_dora as dora
@@ -36,6 +37,15 @@ class PruebasDora(unittest.TestCase):
         r = dora.calcular([], [], h(-24), h(0))
         self.assertIsNone(r["tasa_fallos_porcentaje"])
         self.assertIn("sin datos", dora.tabla(r))
+
+    def test_primer_despliegue_cuenta_todos_los_commits(self):
+        with mock.patch.object(dora.subprocess, "run") as run:
+            run.return_value.stdout = f"{h(3).isoformat()}\n{h(1).isoformat()}\n"
+            self.assertEqual(dora.fechas_commits(None, "b"), [h(3), h(1)])
+            self.assertEqual(run.call_args.args[0][-1], "b")
+            self.assertNotIn("-1", run.call_args.args[0])
+            dora.fechas_commits("a", "b")
+            self.assertEqual(run.call_args.args[0][-1], "a..b")
 
 
 class PruebasMonitor(unittest.TestCase):
