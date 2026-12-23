@@ -129,7 +129,7 @@ curl -fsS -H "Authorization: Bearer ${TOKEN}" \
 
 - `secretos.yml`: Gitleaks sobre el diff.
 - `sast.yml`: CodeQL para C# y Python.
-- `calidad.yml`: `dotnet format` y SonarCloud con Quality Gate y cobertura OpenCover.
+- `calidad.yml`: `dotnet format` y SonarCloud con Quality Gate y cobertura OpenCover; SonarCloud se omite en PRs de Dependabot porque GitHub no les expone secretos.
 - `sbom.yml`: SBOM CycloneDX de la solución como artefacto.
 - `dependencias.yml`: Dependency Review bloquea vulnerabilidades altas o críticas en PRs.
 - `.github/dependabot.yml`: actualizaciones semanales agrupadas de NuGet, GitHub Actions y Docker; se ignoran las versiones mayores para no saltar automáticamente de `.NET 8`, Keycloak 22 o acciones v4 sin revisión.
