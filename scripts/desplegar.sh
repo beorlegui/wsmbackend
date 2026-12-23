@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-VERSION="${VERSION:-$(git rev-parse --short HEAD)}"
+IMAGEN_VERSION="${IMAGEN_VERSION:-${VERSION:-$(git rev-parse --short HEAD)}}"
 PUERTO_GATEWAY="${PUERTO_GATEWAY:-5000}"
 : "${SQLSERVER_PASSWORD:?falta SQLSERVER_PASSWORD}"
 : "${JWT_SECRET:?falta JWT_SECRET}"
 : "${KEYCLOAK_PASSWORD:?falta KEYCLOAK_PASSWORD}"
 PUERTO_KEYCLOAK="${PUERTO_KEYCLOAK:-8081}"
-export VERSION PUERTO_GATEWAY SQLSERVER_PASSWORD JWT_SECRET KEYCLOAK_PASSWORD PUERTO_KEYCLOAK
+# MSBuild interpreta la variable de entorno VERSION como la version del
+# proyecto y falla si es un hash de git. Solo se exporta para docker compose.
+unset VERSION
+export SQLSERVER_PASSWORD JWT_SECRET KEYCLOAK_PASSWORD PUERTO_KEYCLOAK
 export COMPOSE_PARALLEL_LIMIT=1
 export DOTNET_NOLOGO=1
 export DOTNET_CLI_TELEMETRY_OPTOUT=1
@@ -28,6 +31,8 @@ publicar audit-service WorkSpaceManager_FullStack/src/Services/Audit/AuditServic
 publicar booking-service WorkSpaceManager_FullStack/src/Services/BookingService/BookingService.csproj
 publicar space-service WorkSpaceManager_FullStack/src/Services/SpaceManagementService/SpaceManagementService.csproj
 
+export PUERTO_GATEWAY
+export VERSION="$IMAGEN_VERSION"
 COMPOSE=(docker compose -p wsmbackend)
 
 "${COMPOSE[@]}" pull sqlserver
