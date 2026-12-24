@@ -24,7 +24,7 @@ jobs:
   codeql:
     name: CodeQL (${{ matrix.lenguaje }})
     if: github.event_name != 'pull_request' || github.event.pull_request.user.login != 'dependabot[bot]'
-    runs-on: [self-hosted, linux, gpi-container]
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
       fail-fast: false

@@ -111,7 +111,7 @@ Necesita los secretos `SQLSERVER_PASSWORD`, `JWT_SECRET` y `KEYCLOAK_PASSWORD` e
 
 ## Runner
 
-Todos los workflows se ejecutan en el runner self-hosted del contenedor, con la etiqueta `gpi-container`.
+Los workflows se ejecutan en el runner self-hosted del contenedor, con la etiqueta `gpi-container`. La excepción es CodeQL, que va en máquinas de GitHub porque el análisis de C# saturaba el contenedor.
 
 ## Métricas DORA
 
