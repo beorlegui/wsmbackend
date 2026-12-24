@@ -2,16 +2,17 @@
 
 Repositorio: [beorlegui/wsmbackend](https://github.com/beorlegui/wsmbackend)  
 Otros entregables: [wsmweb](https://github.com/beorlegui/wsmweb) y [wsmmovil](https://github.com/beorlegui/wsmmovil), cada uno con su propio pipeline  
-Fecha de las evidencias: 23/12/2026
+Fecha de las evidencias: 24/12/2026
 
 ## 1. Resumen
 
-El proyecto tiene un pipeline completo en GitHub Actions sobre un runner self-hosted en la VM del laboratorio:
+El proyecto tiene un pipeline completo en GitHub Actions sobre un runner self-hosted en la VM del laboratorio. CodeQL se ejecuta en máquinas de GitHub porque el análisis de C# saturaba la VM:
 
 - Integración continua selectiva por proyecto afectado.
 - Pruebas unitarias y de integración con artefactos `.trx`.
 - Seguridad: revisión de secretos, SAST con CodeQL, SonarCloud, SBOM y Dependency Review.
 - Despliegue en `production` con Docker Compose, healthchecks y smoke test autenticado contra Keycloak.
+- Publicación de las imágenes de los cinco servicios en GitHub Packages.
 - Monitorización periódica con apertura/cierre automático de incidencias en GitHub y Jira.
 - Cálculo automático de las cuatro métricas DORA.
 - Actualizaciones de dependencias con Dependabot.
@@ -31,6 +32,7 @@ El último despliegue verificado está en verde y los siete contenedores están 
 | #19 | `fix/lead-time` | Corrige el lead time del primer despliegue, que solo contaba el commit del merge. |
 | #20 | `feat/serilog-reservas` | Prueba de integración: añade la dependencia Serilog.AspNetCore a BookingService. Solo se compila ese servicio. |
 | #23 | `feat/jira` | El monitor abre y cierra también un ticket en Jira. |
+| #26 | `test/identidad-y-auditoria` | Pruebas de identidad, auditoría, mesas y salas, publicación de las imágenes y CodeQL en máquinas de GitHub. |
 
 ## 3. Evidencia del despliegue
 
@@ -52,7 +54,9 @@ Problemas reales detectados y corregidos durante la puesta en marcha:
 
 Despliegue de la prueba de integración (PR #20): [Entrega 51421252389](https://github.com/beorlegui/wsmbackend/actions/runs/51421252389). Solo se compiló BookingService.
 
-Último despliegue (PR #23): [Entrega 51430411204](https://github.com/beorlegui/wsmbackend/actions/runs/51430411204).
+Despliegue con Jira (PR #23): [Entrega 51430411204](https://github.com/beorlegui/wsmbackend/actions/runs/51430411204).
+
+Último despliegue (PR #26): [Entrega 51550998639](https://github.com/beorlegui/wsmbackend/actions/runs/51550998639). Es el primero que publica las imágenes, con la versión `bb4a633`. GitHub rechazó dos de ellas al crear sus paquetes y hubo que repetir dos veces ese job; el despliegue no se vio afectado.
 
 ## 4. Memoria y disco en la VM
 
@@ -79,19 +83,19 @@ Los contenedores suman aproximadamente **2,85GiB**. El disco de la VM es de 20G;
 
 ## 5. Métricas DORA y monitorización
 
-Workflow DORA: [run 51442513316](https://github.com/beorlegui/wsmbackend/actions/runs/51442513316), con el artefacto `metricas-dora`.
+Workflow DORA: [run 51553428567](https://github.com/beorlegui/wsmbackend/actions/runs/51553428567), con el artefacto `metricas-dora`.
 
-Valores calculados a los 30 días (23/12/2026):
+Valores calculados a los 30 días (24/12/2026):
 
 | Métrica | Valor |
 |---|---:|
-| Despliegues | 16 (6 correctos) |
-| Frecuencia de despliegue | 1,4 correctos/semana |
-| Tiempo desde el primer commit hasta producción (mediana) | 1,39 h |
-| Tasa de fallos de los cambios | 75 % |
+| Despliegues | 17 (7 correctos) |
+| Frecuencia de despliegue | 1,63 correctos/semana |
+| Tiempo desde el primer commit hasta producción (mediana) | 1,51 h |
+| Tasa de fallos de los cambios | 70,6 % |
 | Tiempo de recuperación (mediana) | 0,06 h |
 
-De los 12 despliegues que cuentan como fallidos, 10 son de la puesta en marcha (por ejemplo, secreto ausente, versión inválida, disco lleno y healthcheck del gateway) y los otros dos terminaron bien, pero cuentan por las incidencias provocadas en las pruebas.
+De los 12 despliegues que cuentan como fallidos, 10 son de la puesta en marcha (por ejemplo, secreto ausente, versión inválida, disco lleno y healthcheck del gateway) y los otros dos terminaron bien, pero cuentan por las incidencias provocadas en las pruebas. Desde el primer despliegue correcto, los siete han terminado bien.
 
 ### Demostración del ciclo de incidencia
 
@@ -143,6 +147,7 @@ curl -fsS -H "Authorization: Bearer ${TOKEN}" \
 
 - `secretos.yml`: Gitleaks sobre todo el historial.
 - `sast.yml`: CodeQL para C# y Python; se omite en PRs de Dependabot (token de solo lectura, sin permiso para publicar SARIF) y vuelve a ejecutarse en `main`.
+- Cobertura en SonarCloud: 57,5 % (antes 19,2 %), con 66 pruebas.
 - `calidad.yml`: `dotnet format` y SonarCloud con Quality Gate y cobertura OpenCover; SonarCloud se omite en PRs de Dependabot porque GitHub no les expone secretos.
 - `sbom.yml`: SBOM CycloneDX de la solución como artefacto.
 - `dependencias.yml`: Dependency Review bloquea vulnerabilidades altas o críticas en PRs.
@@ -159,7 +164,8 @@ curl -fsS -H "Authorization: Bearer ${TOKEN}" \
 | Secretos y SAST | `secretos.yml`, `sast.yml`, CodeQL |
 | Calidad y cobertura | `calidad.yml`, SonarCloud Quality Gate en verde |
 | SBOM y dependencias | `sbom.yml`, `dependencias.yml`, `.github/dependabot.yml` |
-| Despliegue en production | Runs `51333762878`, `51421252389` y `51430411204`, Docker Compose y smoke test autenticado |
+| Despliegue en production | Runs `51333762878`, `51421252389`, `51430411204` y `51550998639`, Docker Compose y smoke test autenticado |
+| Imágenes versionadas | Job `Publicar imagenes` de `despliegue.yml` y GitHub Packages |
 | Monitorización | `monitor.yml` con issues automáticas y tickets en Jira |
 | Métricas DORA | `dora.yml`, artefacto `metricas-dora` |
 | Evidencia de recursos | Tablas de memoria y Docker stats de este documento |
