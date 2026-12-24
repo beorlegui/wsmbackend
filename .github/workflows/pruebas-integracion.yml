@@ -8,6 +8,7 @@ on:
       - 'WorkSpaceManager_FullStack/**'
       - 'pruebas/WorkSpaceManager.PruebasIntegracion/**'
       - 'pruebas/WorkSpaceManager.PruebasIntegracionEspacios/**'
+      - 'pruebas/WorkSpaceManager.PruebasIntegracionIdentidad/**'
       - 'WorkSpaceManager.sln'
       - '.github/workflows/pruebas-integracion.yml'
   workflow_dispatch:
@@ -54,6 +55,14 @@ jobs:
           dotnet test pruebas/WorkSpaceManager.PruebasIntegracionEspacios/WorkSpaceManager.PruebasIntegracionEspacios.csproj
           --configuration Release
           --logger "trx;LogFileName=pruebas-integracion-espacios.trx"
+          --results-directory TestResults
+
+      - name: Ejecutar pruebas de integración de identidad y auditoría
+        if: success() || failure()
+        run: >
+          dotnet test pruebas/WorkSpaceManager.PruebasIntegracionIdentidad/WorkSpaceManager.PruebasIntegracionIdentidad.csproj
+          --configuration Release
+          --logger "trx;LogFileName=pruebas-integracion-identidad.trx"
           --results-directory TestResults
 
       - name: Publicar resultados

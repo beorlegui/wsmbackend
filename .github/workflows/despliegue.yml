@@ -50,6 +50,8 @@ jobs:
       name: production
       url: http://localhost:5000
     timeout-minutes: 30
+    outputs:
+      version: ${{ steps.version.outputs.valor }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -77,3 +79,26 @@ jobs:
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
           KEYCLOAK_PASSWORD: ${{ secrets.KEYCLOAK_PASSWORD }}
         run: ./scripts/desplegar.sh
+
+  publicar:
+    name: Publicar imagenes
+    needs: desplegar
+    runs-on: [self-hosted, linux, gpi-container]
+    timeout-minutes: 15
+    permissions:
+      packages: write
+    steps:
+      - name: Subir las imagenes a GitHub Packages
+        env:
+          VERSION: ${{ needs.desplegar.outputs.version }}
+          TOKEN: ${{ github.token }}
+          REGISTRO: ghcr.io/${{ github.repository }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io' EXIT
+          for servicio in api-gateway identity-service audit-service booking-service space-service; do
+            docker tag "wsmbackend/${servicio}:${VERSION}" "${REGISTRO}/${servicio}:${VERSION}"
+            docker push "${REGISTRO}/${servicio}:${VERSION}"
+            docker rmi "${REGISTRO}/${servicio}:${VERSION}"
+            echo "- \`${REGISTRO}/${servicio}:${VERSION}\`" >> "$GITHUB_STEP_SUMMARY"
+          done

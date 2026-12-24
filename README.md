@@ -22,7 +22,8 @@ Este repositorio contiene el backend. La web está en [wsmweb](https://github.co
 - `WorkSpaceManager_FullStack/src/Shared/`: librerías compartidas Common, DTOs y Models.
 - `pruebas/WorkSpaceManager.PruebasUnitarias/`: pruebas unitarias de las respuestas de la API, la paginación y el servicio de JWT.
 - `pruebas/WorkSpaceManager.PruebasIntegracion/`: pruebas de integración de la API de reservas.
-- `pruebas/WorkSpaceManager.PruebasIntegracionEspacios/`: pruebas de integración de la API de edificios y plantas.
+- `pruebas/WorkSpaceManager.PruebasIntegracionEspacios/`: pruebas de integración de la API de edificios, plantas, mesas y salas.
+- `pruebas/WorkSpaceManager.PruebasIntegracionIdentidad/`: pruebas de integración de usuarios, roles, grupos y auditoría.
 - `ci/`: detector de cambios que calcula qué proyectos .NET se tienen que compilar, métricas DORA y monitorización.
 - `.github/workflows/`: workflows de integración continua, seguridad, despliegue y monitorización.
 - `.github/dependabot.yml`: actualizaciones semanales agrupadas de NuGet, GitHub Actions y Docker.
@@ -104,11 +105,13 @@ Además hay workflows de secretos (`secretos.yml`), SAST (`sast.yml`), calidad (
 
 `despliegue.yml` se ejecuta en cada push a `main` que cambia código o configuración y en cada etiqueta `v*`. Solo despliega si pasan la compilación, las pruebas unitarias y de integración, la revisión de secretos y el análisis SAST. Levanta con Docker Compose SQL Server, Keycloak y los cinco servicios, y comprueba las rutas `/health` y una petición autenticada.
 
+Si el despliegue termina bien, las imágenes de los cinco servicios se suben a GitHub Packages (`ghcr.io/beorlegui/wsmbackend`) con la misma versión.
+
 Necesita los secretos `SQLSERVER_PASSWORD`, `JWT_SECRET` y `KEYCLOAK_PASSWORD` en el entorno `production` o en el repositorio.
 
 ## Runner
 
-Todos los workflows se ejecutan en el runner self-hosted del contenedor, con la etiqueta `gpi-container`.
+Los workflows se ejecutan en el runner self-hosted del contenedor, con la etiqueta `gpi-container`. La excepción es CodeQL, que va en máquinas de GitHub porque el análisis de C# saturaba el contenedor.
 
 ## Métricas DORA
 
@@ -131,6 +134,7 @@ python3 ci/test_detector_cambios.py -v
 dotnet test pruebas/WorkSpaceManager.PruebasUnitarias/WorkSpaceManager.PruebasUnitarias.csproj
 dotnet test pruebas/WorkSpaceManager.PruebasIntegracion/WorkSpaceManager.PruebasIntegracion.csproj
 dotnet test pruebas/WorkSpaceManager.PruebasIntegracionEspacios/WorkSpaceManager.PruebasIntegracionEspacios.csproj
+dotnet test pruebas/WorkSpaceManager.PruebasIntegracionIdentidad/WorkSpaceManager.PruebasIntegracionIdentidad.csproj
 ```
 
 Para ver qué proyectos compilaría un diff concreto:
