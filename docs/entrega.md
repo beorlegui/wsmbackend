@@ -99,7 +99,7 @@ De los 12 despliegues que cuentan como fallidos, 10 son de la puesta en marcha (
 
 ### Demostración del ciclo de incidencia
 
-`monitor.yml` comprueba cada 15 minutos las rutas de salud y abre o cierra una issue con etiqueta `incidencia`, y también un ticket en Jira. GitHub no garantiza esa frecuencia: el 23/12 solo lanzó una ejecución programada. Para demostrar el ciclo completo y generar un valor de MTTR:
+`monitor.yml` comprueba cada 15 minutos las rutas de salud y abre o cierra una issue con etiqueta `incidencia`, y también un ticket en Jira. GitHub no garantiza esa frecuencia: el 23/12 solo lanzó dos ejecuciones programadas. Para demostrar el ciclo completo y generar un valor de MTTR:
 
 ```bash
 docker stop wsmbackend-identity-service-1
